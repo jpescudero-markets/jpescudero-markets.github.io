@@ -92,7 +92,7 @@ const snapshot = portfolioData as PortfolioSnapshot;
             <a href="/estudios" data-cursor-label="estudios" class="ed-link hover:text-[var(--fg)]">Estudios</a>
             <a href="/cartera" data-cursor-label="cartera" class="ed-link hover:text-[var(--fg)]">Cartera y métricas</a>
             <a href="/cartera#darwin" data-cursor-label="darwin" class="ed-link hover:text-[var(--fg)]">Darwin</a>
-            <a href="/sobre-mi" data-cursor-label="método" class="ed-link hover:text-[var(--fg)]">Arquitectura de repos</a>
+            <a href="/contacto" data-cursor-label="contacto" class="ed-link hover:text-[var(--fg)]">Contacto</a>
           </div>
 
           <a href="#estudios-destacados" data-cursor-label="bajar" class="hidden items-center gap-3 sm:inline-flex">
@@ -191,42 +191,57 @@ const snapshot = portfolioData as PortfolioSnapshot;
     </div>
   </section>
 
-  <!-- Section 03: Quiet Repository Architecture Note -->
+  <!-- Section 03: Quiet Contact Directory Strip -->
   <section class="mx-auto w-full max-w-[1440px] px-4 pt-24 sm:px-8 lg:grid lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8 lg:px-14 lg:pt-32">
     <div class="mb-8 lg:mb-0" data-reveal>
-      <p class="ed-micro">03 / Flujo de trabajo</p>
-      <h2 class="ed-h2 mt-2 text-[var(--fg)]">Motor privado, teoría pública</h2>
+      <p class="ed-micro">03 / Contacto</p>
+      <h2 class="ed-h2 mt-2 text-[var(--fg)]">Canales directos</h2>
     </div>
 
     <div class="border-t border-[var(--border)] pt-10" data-reveal>
-      <div class="grid gap-8 md:grid-cols-3">
-        {SITE.repoArchitecture.map((repo, idx) => (
-          <div class="flex flex-col justify-between border-b border-[var(--border)] pb-6 md:border-r md:border-b-0 md:pr-8 md:pb-0 md:last:border-r-0 md:last:pr-0">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="ed-micro">0{idx + 1}</span>
-                <span class="font-mono text-[10px] text-[var(--accent)]">{repo.visibility}</span>
-              </div>
-              <p class="mt-3 font-mono text-[12px] text-[var(--fg)] break-words">
-                {repo.name.split('/')[1]}
-              </p>
-              <p class="mt-3 text-[13px] leading-[1.68] text-[var(--fg-muted)]">
-                {repo.role}
-              </p>
-            </div>
-            <p class="mt-5 text-[11.5px] text-[var(--fg-secondary)]">
-              {repo.output}
-            </p>
-          </div>
-        ))}
+      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="border-b border-[var(--border)] pb-6 lg:border-r lg:border-b-0 lg:pr-6 lg:pb-0">
+          <p class="ed-micro">01 &middot; Correo</p>
+          <a
+            href={`mailto:${SITE.links.email}`}
+            data-cursor-label="correo"
+            class="ed-link mt-3 break-all font-mono text-[12px] text-[var(--fg)] hover:text-[var(--accent)]"
+          >
+            {SITE.links.email}
+          </a>
+        </div>
+
+        <div class="border-b border-[var(--border)] pb-6 lg:border-r lg:border-b-0 lg:pr-6 lg:pb-0">
+          <p class="ed-micro">02 &middot; LinkedIn</p>
+          <a
+            href={SITE.links.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor-label="linkedin"
+            class="ed-link mt-3 text-[13px] text-[var(--fg)] hover:text-[var(--accent)]"
+          >
+            <span>Jorge Pérez Escudero</span>
+            <span aria-hidden="true" class="text-[11px]">&#8599;</span>
+          </a>
+        </div>
+
+        <div class="border-b border-[var(--border)] pb-6 lg:border-r lg:border-b-0 lg:pr-6 lg:pb-0">
+          <p class="ed-micro">03 &middot; X / Twitter</p>
+          <p class="mt-3 text-[13px] text-[var(--fg-muted)]">Próximamente</p>
+        </div>
+
+        <div>
+          <p class="ed-micro">04 &middot; Instagram</p>
+          <p class="mt-3 text-[13px] text-[var(--fg-muted)]">Próximamente</p>
+        </div>
       </div>
 
       <div class="mt-10 flex flex-wrap items-center justify-between gap-4">
         <p class="text-[12.5px] text-[var(--fg-muted)]">
-          Un solo repositorio público de notebooks evita acabar con cientos de repositorios sueltos y mantiene privado <code class="font-mono text-[11.5px] text-[var(--fg)]">backtesting-engine</code>.
+          Próximamente publicaré también cuentas en X / Twitter e Instagram para compartir estudios y gráficos breves.
         </p>
-        <a href="/sobre-mi" data-cursor-label="leer más" class="ed-link text-[12.5px] text-[var(--fg)]">
-          <span>Leer enfoque y bio</span>
+        <a href="/contacto" data-cursor-label="contacto" class="ed-link text-[12.5px] text-[var(--fg)]">
+          <span>Ir a contacto</span>
           <span aria-hidden="true">&rarr;</span>
         </a>
       </div>

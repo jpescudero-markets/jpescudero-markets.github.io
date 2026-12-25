@@ -15,32 +15,14 @@ export const SITE = {
     notebooksRepo: 'https://github.com/jpescudero-markets/research-notebooks',
     linkedin: 'https://www.linkedin.com/in/jorge-p%C3%A9rez-escudero-62064b69/',
     email: 'jorgeperezescudero@gmail.com',
+    twitter: '', // Rellenar cuando la cuenta esté activa (ej. https://x.com/tu_usuario)
+    instagram: '', // Rellenar cuando la cuenta esté activa (ej. https://instagram.com/tu_usuario)
     darwinex: '', // Rellenar cuando el DARWIN sea público (ej. https://www.darwinex.com/darwin/XXXX)
   },
   nav: [
     { label: 'Estudios', href: '/estudios' },
     { label: 'Cartera', href: '/cartera' },
     { label: 'Darwin', href: '/cartera#darwin' },
-    { label: 'Método', href: '/sobre-mi' },
-  ],
-  repoArchitecture: [
-    {
-      name: 'jpescudero-markets/backtesting-engine',
-      visibility: 'Privado',
-      role: 'Motor propietario de ingesta tick/1m, simulación realista de costes, slippage y validación out-of-sample.',
-      output: 'Exporta únicamente JSONs agregados y anónimos (study.json, equity.json).',
-    },
-    {
-      name: 'jpescudero-markets/research-notebooks',
-      visibility: 'Público (1 solo repo)',
-      role: 'Colección única de Jupyter Notebooks organizados por carpeta (estudios/001-..., 002-...) con la base teórica y pruebas estadísticas.',
-      output: 'Evita acabar con cientos de repositorios y protege el código del motor.',
-    },
-    {
-      name: 'jpescudero-markets/jpescudero-markets.github.io',
-      visibility: 'Público (este sitio)',
-      role: 'Frontend editorial en Astro + MDX + KaTeX + laboratorios interactivos en Canvas que consumen los JSONs exportados.',
-      output: 'Publicación automática vía GitHub Pages en cada push a main.',
-    },
+    { label: 'Contacto', href: '/contacto' },
   ],
 } as const;

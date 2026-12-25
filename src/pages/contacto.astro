@@ -1,0 +1,215 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+
+const channels = [
+  {
+    index: '01',
+    label: 'Correo electrónico',
+    value: SITE.links.email,
+    href: `mailto:${SITE.links.email}`,
+    external: false,
+    status: 'activo' as const,
+    copyable: true,
+    note: 'Para cualquier consulta, comentario sobre algún estudio o propuesta de colaboración.',
+  },
+  {
+    index: '02',
+    label: 'LinkedIn',
+    value: 'linkedin.com/in/jorge-pérez-escudero-62064b69',
+    href: SITE.links.linkedin,
+    external: true,
+    status: 'activo' as const,
+    copyable: false,
+    note: 'Perfil profesional y trayectoria en ingeniería y mercados.',
+  },
+  {
+    index: '03',
+    label: 'X / Twitter',
+    value: SITE.links.twitter ? SITE.links.twitter : 'Próximamente',
+    href: SITE.links.twitter || '',
+    external: true,
+    status: SITE.links.twitter ? ('activo' as const) : ('proximamente' as const),
+    copyable: false,
+    note: 'Notas cortas, gráficos puntuales y avances de estudios en curso.',
+  },
+  {
+    index: '04',
+    label: 'Instagram',
+    value: SITE.links.instagram ? SITE.links.instagram : 'Próximamente',
+    href: SITE.links.instagram || '',
+    external: true,
+    status: SITE.links.instagram ? ('activo' as const) : ('proximamente' as const),
+    copyable: false,
+    note: 'Piezas visuales resumidas de cada investigación y seguimiento.',
+  },
+];
+---
+
+<BaseLayout
+  title={`Contacto — ${SITE.brandTop} ${SITE.brandBottom}`}
+  description="Correo electrónico, LinkedIn y próximos canales en X / Twitter e Instagram de Jorge Pérez Escudero."
+>
+  <section class="mx-auto w-full max-w-[1440px] px-4 pt-14 sm:px-8 lg:px-14 lg:pt-16">
+    <!-- Split Editorial Header -->
+    <div class="flex flex-col justify-between gap-6 border-b border-[var(--border)] pb-10 sm:flex-row sm:items-end" data-hero-fade>
+      <h1 class="ed-h1 text-[var(--fg)]">Contacto</h1>
+      <p class="max-w-md text-[13px] leading-[1.68] text-[var(--fg-muted)] sm:text-right">
+        Si tienes comentarios sobre algún estudio, ideas para investigar o simplemente quieres conectar, aquí tienes los canales directos.
+      </p>
+    </div>
+
+    <!-- Asymmetric 205px Left Rail + Contact Rows -->
+    <div class="mt-12 grid gap-12 lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8">
+      <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start" data-hero-fade>
+        <p class="ed-micro">Autor</p>
+        <p class="text-[14px] text-[var(--fg)]">{SITE.name}</p>
+        <p class="text-[12.5px] leading-[1.65] text-[var(--fg-muted)]">
+          {SITE.location}
+        </p>
+
+        <div class="flex flex-col items-start gap-2.5 border-t border-[var(--border)] pt-5 text-[12.5px] text-[var(--fg-muted)]">
+          <a href={SITE.links.personalSite} target="_blank" rel="noopener noreferrer" data-cursor-label="portfolio" class="ed-link hover:text-[var(--fg)]">
+            jpescudero.github.io &#8599;
+          </a>
+          <a href={SITE.links.githubOrg} target="_blank" rel="noopener noreferrer" data-cursor-label="github" class="ed-link hover:text-[var(--fg)]">
+            GitHub Markets &#8599;
+          </a>
+        </div>
+      </aside>
+
+      <div class="max-w-3xl space-y-12">
+        <div class="space-y-5" data-hero-fade>
+          <h2 class="ed-display-xl text-[var(--fg)]" style="font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.06;">
+            Escríbeme o conecta directamente.
+          </h2>
+          <p class="max-w-xl text-[14px] leading-[1.72] text-[var(--fg-secondary)]">
+            Respondo siempre que puedo por correo o LinkedIn. Próximamente abriré cuentas dedicadas en X / Twitter e Instagram para compartir estudios y gráficos breves.
+          </p>
+        </div>
+
+        <!-- Hairline Contact Directory -->
+        <div class="border-t border-[var(--border)]" data-reveal-group>
+          {channels.map((ch) => (
+            <div
+              data-reveal-item
+              class="grid gap-3 border-b border-[var(--border)] py-7 sm:grid-cols-[44px_150px_minmax(0,1fr)_auto] sm:items-baseline sm:gap-5"
+            >
+              <span class="ed-micro">{ch.index}</span>
+
+              <div class="flex items-center gap-2">
+                <span
+                  class:list={[
+                    'inline-block h-1.5 w-1.5 shrink-0 rounded-full',
+                    ch.status === 'activo' ? 'bg-[#7fa885]' : 'bg-[#b7b7b2]',
+                  ]}
+                  aria-hidden="true"
+                ></span>
+                <span class="text-[13px] font-medium text-[var(--fg)]">{ch.label}</span>
+              </div>
+
+              <div class="min-w-0">
+                {ch.href ? (
+                  <a
+                    href={ch.href}
+                    target={ch.external ? '_blank' : undefined}
+                    rel={ch.external ? 'noopener noreferrer' : undefined}
+                    data-cursor-label={ch.external ? 'abrir' : 'correo'}
+                    class="ed-link max-w-full break-all font-mono text-[12.5px] text-[var(--fg)] hover:text-[var(--accent)]"
+                  >
+                    <span>{ch.value}</span>
+                    {ch.external && <span aria-hidden="true" class="text-[10.5px]">&#8599;</span>}
+                  </a>
+                ) : (
+                  <span class="font-mono text-[12px] text-[var(--fg-muted)]">{ch.value}</span>
+                )}
+                <p class="mt-2 text-[12.5px] leading-[1.6] text-[var(--fg-muted)]">
+                  {ch.note}
+                </p>
+              </div>
+
+              <div class="sm:text-right">
+                {ch.copyable ? (
+                  <button
+                    type="button"
+                    data-copy-email={SITE.links.email}
+                    data-cursor-label="copiar"
+                    class="cursor-pointer whitespace-nowrap border border-[var(--border-strong)] px-3 py-1.5 font-mono text-[10.5px] text-[var(--fg)] transition-colors hover:bg-[var(--fg)] hover:text-[var(--bg)]"
+                  >
+                    Copiar
+                  </button>
+                ) : ch.status === 'proximamente' ? (
+                  <span class="inline-block whitespace-nowrap border border-[var(--border)] px-2.5 py-1 font-mono text-[10px] text-[var(--fg-muted)]">
+                    Próximamente
+                  </span>
+                ) : (
+                  <a
+                    href={ch.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor-label="linkedin"
+                    class="inline-block whitespace-nowrap border border-[var(--border-strong)] px-3 py-1.5 font-mono text-[10.5px] text-[var(--fg)] transition-colors hover:bg-[var(--fg)] hover:text-[var(--bg)]"
+                  >
+                    Abrir &#8599;
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2" data-reveal>
+          <a
+            href={`mailto:${SITE.links.email}`}
+            data-magnetic
+            data-cursor-label="escribir"
+            class="btn-primary"
+          >
+            <span>Enviar correo directo</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <a
+            href={SITE.links.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-magnetic
+            data-cursor-label="linkedin"
+            class="btn-secondary"
+          >
+            <span>Conectar en LinkedIn &#8599;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const bindCopy = () => {
+      document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+        if (btn.dataset.bound === 'true') return;
+        btn.dataset.bound = 'true';
+        btn.addEventListener('click', async () => {
+          const email = btn.dataset.copyEmail || '';
+          try {
+            await navigator.clipboard.writeText(email);
+            const prev = btn.textContent;
+            btn.textContent = 'Copiado';
+            window.setTimeout(() => {
+              btn.textContent = prev || 'Copiar';
+            }, 1800);
+          } catch {
+            btn.textContent = 'Usa el enlace';
+          }
+        });
+      });
+    };
+
+    bindCopy();
+    if (!window.__jpMarketsCopyBound) {
+      window.__jpMarketsCopyBound = true;
+      document.addEventListener('astro:page-load', bindCopy);
+    }
+  })();
+</script>
