@@ -1,0 +1,38 @@
+---
+interface Props {
+  status: 'publicado' | 'laboratorio' | 'proximamente';
+  subtle?: boolean;
+  onLight?: boolean;
+}
+
+const { status, subtle = false, onLight = false } = Astro.props;
+
+const meta = {
+  publicado: {
+    label: 'Publicado',
+    dotClass: 'bg-[#7fa885]',
+  },
+  laboratorio: {
+    label: 'En laboratorio',
+    dotClass: 'bg-[#d4b483]',
+  },
+  proximamente: {
+    label: 'Próximamente',
+    dotClass: onLight ? 'bg-[#5c5c58]' : 'bg-[#d4d4cf]',
+  },
+}[status];
+---
+
+<span
+  class:list={[
+    'inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.04em]',
+    subtle
+      ? 'text-[var(--fg-muted)]'
+      : onLight
+        ? 'text-[#2d2d2f]/88'
+        : 'text-[#f3f3f3]/92',
+  ]}
+>
+  <span class:list={['inline-block h-1.5 w-1.5 shrink-0 rounded-full', meta.dotClass]} aria-hidden="true"></span>
+  <span>{meta.label}</span>
+</span>

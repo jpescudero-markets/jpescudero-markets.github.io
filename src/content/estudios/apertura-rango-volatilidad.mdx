@@ -1,0 +1,40 @@
+---
+index: "02"
+title: "Ruptura de los primeros 15 minutos"
+shortTitle: "Ruptura del rango de apertura"
+summary: "Comportamiento de la expansión direccional tras la compresión inicial de la sesión regular, comparando rupturas limpias frente a falsos barridos de liquidez."
+tagline: "Cuánta energía direccional sobrevive al primer impulso de Londres y Nueva York."
+date: 2026-12-20
+featured: true
+status: "laboratorio"
+dataStatus: "demo-sintetica"
+category: "Aperturas"
+plateTone: "slate"
+plateKind: "opening-range"
+timeframe: "5m / 15m"
+universe: "NAS100 · DAX40"
+headlineMetric:
+  value: "En curso"
+  label: "laboratorio"
+tags: ["orb", "sesiones", "volatilidad"]
+notebookUrl: "https://github.com/jpescudero-markets/research-notebooks"
+relatedSlugs: ["siete-velas-rojas-1m", "clustering-volatilidad-intradia", "huecos-fin-de-semana"]
+hasInteractiveLab: false
+accordions:
+  - title: "Estado del estudio"
+    content: "Plantilla editorial y modelo de datos en preparación. Pendiente de exportar la matriz de rupturas y recorridos máximos favorables/adversos (MFE/MAE) desde backtesting-engine."
+  - title: "Variables que se medirán"
+    content: "Anchura relativa del rango inicial frente al ATR de 20 sesiones, dirección de la primera ruptura, porcentaje de días con doble barrido y distancia media recorrida al cierre."
+---
+
+## Objetivo
+
+La apertura de la sesión regular concentra volumen acumulado durante la noche y una rápida reevaluación del riesgo. Este estudio examinará si el tamaño relativo de los primeros 15 minutos anticipa un día de tendencia o un día lateral de reversión.
+
+La métrica normalizada de compresión inicial será:
+
+$$
+R_{15} = \frac{\max(H_{0..15}) - \min(L_{0..15})}{\text{ATR}_{20}}
+$$
+
+Esta entrada ya está integrada en la colección editorial para incorporar su visual interactivo y los resultados exportados en cuanto el motor termine la verificación fuera de muestra.

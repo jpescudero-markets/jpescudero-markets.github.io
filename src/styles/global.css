@@ -1,0 +1,706 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Editorial Swiss Neo-Grotesque (Neue Haas Unica spirit via Inter) + IBM Plex Mono */
+  --font-sans: "Inter", "Neue Haas Unica W1G", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter", "Neue Haas Unica W1G", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Everyday Needs inspired neutral & botanical palette */
+  --color-gallery: #f3f3f3;
+  --color-paper: #f9f9f8;
+  --color-mist: #eaeae8;
+  --color-charcoal: #424244;
+  --color-ink-soft: #2e2e30;
+  --color-forest: #425d4b;
+  --color-forest-deep: #2f4537;
+  --color-sage: #586a59;
+  --color-sage-dark: #899387;
+  --color-slate-plate: #4d5a62;
+  --color-stone-plate: #b9b3a8;
+  --color-brick: #a85545;
+  --color-ivory: #f0ede6;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Light Mode (Galería — everyday-needs.com core) */
+  --bg: #f3f3f3;
+  --bg-elevated: #f9f9f8;
+  --bg-subtle: #e9e9e6;
+  --bg-header: rgba(243, 243, 243, 0.94);
+  --bg-header-solid: #f3f3f3;
+  --fg: #343436;
+  --fg-secondary: #4a4a4d;
+  --fg-muted: #626266;
+  --accent: #425d4b;
+  --accent-strong: #2f4537;
+  --accent-contrast: #f3f3f3;
+  --border: #dfdeda;
+  --border-strong: #424244;
+  --spotlight: rgba(66, 93, 75, 0.06);
+  --curtain-bg: #425d4b;
+
+  /* Semantic plate & candle inks */
+  --plate-sage: #566857;
+  --plate-slate: #4c5a63;
+  --plate-stone: #bab4a9;
+  --plate-charcoal: #323735;
+  --candle-bull: #3f634c;
+  --candle-bear: #a45141;
+  --grid-hairline: rgba(66, 66, 68, 0.055);
+  --scroll-progress: #425d4b;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* Dark Mode (Salvia Oscura — editorial botanical night) */
+  --bg: #1d221f;
+  --bg-elevated: #242a26;
+  --bg-subtle: #2e3631;
+  --bg-header: rgba(29, 34, 31, 0.94);
+  --bg-header-solid: #1d221f;
+  --fg: #efefeb;
+  --fg-secondary: #d3d5cf;
+  --fg-muted: #a1a89f;
+  --accent: #8da591;
+  --accent-strong: #efefeb;
+  --accent-contrast: #1d221f;
+  --border: rgba(211, 213, 207, 0.16);
+  --border-strong: rgba(239, 239, 235, 0.48);
+  --spotlight: rgba(141, 165, 145, 0.09);
+  --curtain-bg: #2f3b32;
+
+  --plate-sage: #4c5d4e;
+  --plate-slate: #404e57;
+  --plate-stone: #7b766d;
+  --plate-charcoal: #2c312f;
+  --candle-bull: #90b498;
+  --candle-bear: #cf8272;
+  --grid-hairline: rgba(239, 239, 235, 0.045);
+  --scroll-progress: #90b498;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.68;
+    letter-spacing: 0.012em;
+    transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: #f3f3f3;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 1.5px solid var(--border-strong);
+    outline-offset: 3px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================================
+   Everyday Needs Editorial Scale & Surface Primitives (border-radius: 0)
+   ========================================================================= */
+.ed-display-xl {
+  font-size: clamp(2.5rem, 6.2vw, 5.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+  font-weight: 400;
+}
+
+.ed-h1 {
+  font-size: clamp(1.5rem, 2.3vw, 1.85rem);
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  font-weight: 400;
+}
+
+.ed-h2 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.ed-h3 {
+  font-size: 1rem;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+}
+
+.ed-caption {
+  font-size: 0.72rem;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: var(--fg-muted);
+}
+
+.ed-micro {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Matte Gallery Plate (mirrors Everyday Needs studio board texture) */
+.plate-surface {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.plate-surface--sage {
+  background-color: var(--plate-sage);
+  background-image:
+    radial-gradient(ellipse at 24% 18%, rgba(255, 255, 255, 0.08), transparent 58%),
+    radial-gradient(ellipse at 82% 84%, rgba(0, 0, 0, 0.14), transparent 60%);
+}
+
+.plate-surface--slate {
+  background-color: var(--plate-slate);
+  background-image:
+    radial-gradient(ellipse at 22% 20%, rgba(255, 255, 255, 0.07), transparent 55%),
+    radial-gradient(ellipse at 85% 85%, rgba(0, 0, 0, 0.18), transparent 60%);
+}
+
+.plate-surface--stone {
+  background-color: var(--plate-stone);
+  background-image:
+    radial-gradient(ellipse at 26% 18%, rgba(255, 255, 255, 0.16), transparent 58%),
+    radial-gradient(ellipse at 84% 86%, rgba(40, 38, 34, 0.12), transparent 62%);
+}
+
+.plate-surface--charcoal {
+  background-color: var(--plate-charcoal);
+  background-image:
+    radial-gradient(ellipse at 25% 18%, rgba(255, 255, 255, 0.06), transparent 55%),
+    radial-gradient(ellipse at 80% 84%, rgba(0, 0, 0, 0.22), transparent 60%);
+}
+
+/* Subtle archival matte paper grain (pure inline SVG filter, zero network) */
+.plate-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Flat Editorial Buttons (border-radius: 0, hover curtain wipe from jpescudero.github.io) */
+.btn-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 0;
+  border: 1px solid var(--border-strong);
+  background-color: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  cursor: pointer;
+  transition: color 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+}
+
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-forest);
+  transform: translateY(102%);
+  transition: transform 0.44s cubic-bezier(0.77, 0, 0.175, 1);
+  z-index: 0;
+}
+
+.btn-primary > * {
+  position: relative;
+  z-index: 1;
+}
+
+.btn-primary:hover::before {
+  transform: translateY(0%);
+}
+
+.btn-primary:hover {
+  color: #f3f3f3;
+  border-color: var(--color-forest);
+}
+
+.btn-secondary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 0;
+  border: 1px solid var(--border-strong);
+  background-color: transparent;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-subtle);
+}
+
+/* Inline Editorial Underline Link */
+.ed-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-bottom: 2px;
+}
+
+.ed-link::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-link:hover::after,
+.ed-link[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Subtle Card Spotlight (from jpescudero.github.io) */
+.editorial-surface {
+  position: relative;
+}
+
+.editorial-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spotlight),
+    transparent 68%
+  );
+  z-index: 2;
+}
+
+.editorial-surface:hover::before {
+  opacity: 1;
+}
+
+/* Minimal Corner Brackets on Active Plate Hover (subtle homage to jpescudero.github.io) */
+.plate-reticle {
+  position: relative;
+}
+
+.plate-reticle::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), inset 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  background:
+    linear-gradient(to right, rgba(243, 243, 243, 0.85) 11px, transparent 11px) 0 0 / 100% 1px no-repeat,
+    linear-gradient(to bottom, rgba(243, 243, 243, 0.85) 11px, transparent 11px) 0 0 / 1px 100% no-repeat,
+    linear-gradient(to left, rgba(243, 243, 243, 0.85) 11px, transparent 11px) 100% 0 / 100% 1px no-repeat,
+    linear-gradient(to bottom, rgba(243, 243, 243, 0.85) 11px, transparent 11px) 100% 0 / 1px 100% no-repeat,
+    linear-gradient(to right, rgba(243, 243, 243, 0.85) 11px, transparent 11px) 0 100% / 100% 1px no-repeat,
+    linear-gradient(to top, rgba(243, 243, 243, 0.85) 11px, transparent 11px) 0 100% / 1px 100% no-repeat,
+    linear-gradient(to left, rgba(243, 243, 243, 0.85) 11px, transparent 11px) 100% 100% / 100% 1px no-repeat,
+    linear-gradient(to top, rgba(243, 243, 243, 0.85) 11px, transparent 11px) 100% 100% / 1px 100% no-repeat;
+  z-index: 6;
+}
+
+.group:hover .plate-reticle::before {
+  opacity: 0.9;
+  inset: 14px;
+}
+
+/* Masked Line Reveal Container */
+.reveal-mask {
+  overflow: hidden;
+  display: block;
+}
+
+/* =========================================================================
+   Preserved Awwwards Motion Primitives (jpescudero.github.io)
+   ========================================================================= */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background-color: var(--scroll-progress);
+  z-index: 70;
+  pointer-events: none;
+}
+
+.page-transition-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  background-color: var(--curtain-bg);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.curtain-wordmark {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: rgba(243, 243, 243, 0.72);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.page-transition-curtain.is-active .curtain-wordmark {
+  opacity: 1;
+}
+
+/* Smooth Astro ClientRouter View Transitions */
+@keyframes aw-fade-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-10px); }
+}
+
+@keyframes aw-fade-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+::view-transition-old(page-main) {
+  animation: 240ms cubic-bezier(0.76, 0, 0.24, 1) both aw-fade-out;
+}
+
+::view-transition-new(page-main) {
+  animation: 440ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both aw-fade-in;
+}
+
+/* Custom Square Reticle Cursor (Desktop Fine Pointer Only) */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button,
+  html.has-custom-cursor select,
+  html.has-custom-cursor [role="button"] {
+    cursor: none !important;
+  }
+}
+
+.sq-cursor-frame,
+.sq-cursor-core {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+  transition:
+    opacity 0.22s ease,
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    background-color 0.24s ease;
+}
+
+.sq-cursor-frame {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--fg);
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sq-cursor-core {
+  width: 4px;
+  height: 4px;
+  background-color: var(--fg);
+}
+
+.sq-cursor-frame .sq-cursor-corner {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-color: var(--accent);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.sq-cursor-corner--tl { top: -3px; left: -3px; border-top: 1.5px solid; border-left: 1.5px solid; }
+.sq-cursor-corner--tr { top: -3px; right: -3px; border-top: 1.5px solid; border-right: 1.5px solid; }
+.sq-cursor-corner--bl { bottom: -3px; left: -3px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+.sq-cursor-corner--br { bottom: -3px; right: -3px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+.sq-cursor-label {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: calc(100% + 4px);
+  transform: translateY(-3px);
+  padding: 2px 7px;
+  background-color: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sq-cursor-frame.is-visible,
+.sq-cursor-core.is-visible {
+  opacity: 1;
+}
+
+.sq-cursor-frame.is-hover {
+  width: 34px;
+  height: 34px;
+  border-color: var(--accent);
+  background-color: rgba(66, 93, 75, 0.08);
+}
+
+.sq-cursor-frame.is-hover .sq-cursor-corner {
+  opacity: 1;
+}
+
+.sq-cursor-frame.is-card {
+  width: 44px;
+  height: 44px;
+  border-color: var(--color-forest);
+  background-color: rgba(88, 106, 89, 0.12);
+}
+
+.sq-cursor-frame.is-card .sq-cursor-corner {
+  opacity: 1;
+}
+
+.sq-cursor-frame.has-label .sq-cursor-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sq-cursor-frame.is-pressed {
+  width: 14px;
+  height: 14px;
+}
+
+.sq-cursor-core.is-hover {
+  background-color: var(--accent);
+}
+
+/* Scroll cue hairline animation */
+@keyframes scroll-line-pulse {
+  0% { transform: scaleY(0); transform-origin: top center; opacity: 0; }
+  35% { transform: scaleY(1); transform-origin: top center; opacity: 1; }
+  70% { transform: scaleY(1); transform-origin: bottom center; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom center; opacity: 0; }
+}
+
+.scroll-cue-line {
+  width: 1px;
+  height: 42px;
+  background-color: var(--fg-muted);
+  animation: scroll-line-pulse 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Everyday Needs Minimal Flat Accordion */
+.ed-accordion summary {
+  list-style: none;
+}
+
+.ed-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.ed-accordion .acc-plus {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-accordion[open] .acc-plus {
+  transform: rotate(45deg);
+}
+
+.ed-accordion .acc-body {
+  animation: acc-open 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes acc-open {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================================
+   Long-form Research Prose, KaTeX & Tables
+   ========================================================================= */
+.prose {
+  --tw-prose-body: var(--fg-secondary);
+  --tw-prose-headings: var(--fg);
+  --tw-prose-lead: var(--fg-muted);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--fg);
+  --tw-prose-counters: var(--fg-muted);
+  --tw-prose-bullets: var(--accent);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--fg);
+  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-captions: var(--fg-muted);
+  --tw-prose-code: var(--fg);
+  --tw-prose-th-borders: var(--border-strong);
+  --tw-prose-td-borders: var(--border);
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  text-transform: none;
+}
+
+.prose .katex-display {
+  margin: 1.75rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-elevated);
+  padding: 1.25rem 1.25rem;
+}
+
+.prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th {
+  white-space: nowrap;
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--fg);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.prose td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 0.9rem;
+  vertical-align: top;
+}
+
+html.dark .astro-code,
+html.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+.prose pre.astro-code {
+  border: 1px solid var(--border);
+  border-radius: 0;
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-line {
+    animation: none !important;
+    opacity: 0.5 !important;
+  }
+
+  .sq-cursor-frame,
+  .sq-cursor-core {
+    display: none !important;
+  }
+
+  html.has-custom-cursor,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button,
+  html.has-custom-cursor select {
+    cursor: auto !important;
+  }
+
+  ::view-transition-old(page-main),
+  ::view-transition-new(page-main) {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,40 @@
+<button
+  type="button"
+  data-theme-toggle
+  data-cursor-label="modo"
+  aria-label="Cambiar entre modo claro y oscuro"
+  title="Cambiar tema"
+  class="group inline-flex h-8 items-center gap-2 border border-transparent px-2 font-sans text-[13px] font-normal text-[var(--fg-muted)] transition-colors duration-250 hover:text-[var(--fg)] whitespace-nowrap cursor-pointer"
+>
+  <span class="relative inline-flex h-2.5 w-2.5 items-center justify-center" aria-hidden="true">
+    <span class="block h-2 w-2 border border-current transition-transform duration-300 group-hover:rotate-45 dark:bg-current"></span>
+  </span>
+  <span class="dark:hidden">Oscuro</span>
+  <span class="hidden dark:inline">Claro</span>
+</button>
+
+<script is:inline>
+  (() => {
+    const syncButtons = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(isDark));
+        if (btn.dataset.bound === 'true') return;
+        btn.dataset.bound = 'true';
+        btn.addEventListener('click', () => {
+          const nextDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('jp-markets-theme', nextDark ? 'dark' : 'light');
+          document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(nextDark));
+          });
+        });
+      });
+    };
+
+    syncButtons();
+    if (!window.__jpMarketsThemeBound) {
+      window.__jpMarketsThemeBound = true;
+      document.addEventListener('astro:page-load', syncButtons);
+    }
+  })();
+</script>

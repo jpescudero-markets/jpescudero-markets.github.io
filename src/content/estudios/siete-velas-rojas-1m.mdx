@@ -1,0 +1,93 @@
+---
+index: "01"
+title: "Tras 7 velas negativas en 1 minuto"
+shortTitle: "Tras 7 velas negativas en 1 minuto"
+summary: "Estudio condicional sobre la probabilidad empírica de giro alcista, el retorno esperado y la dispersión de trayectorias después de observar k velas bajistas consecutivas en temporalidad de 1 minuto."
+tagline: "¿Rebote mecánico por agotamiento o continuación de micro-tendencia? Mapa condicional k × horizonte."
+date: 2026-12-25
+featured: true
+status: "publicado"
+dataStatus: "demo-sintetica"
+category: "Velas y rachas"
+plateTone: "sage"
+plateKind: "streak-reversal"
+timeframe: "1m"
+universe: "FX · Índices · Cripto"
+headlineMetric:
+  value: "55,5 %"
+  label: "giro +1m (demo)"
+  delta: "+5,4 pp sobre base"
+tags: ["1m", "rachas", "reversión", "wilson-ci"]
+notebookUrl: "https://github.com/jpescudero-markets/research-notebooks"
+datasetPath: "src/data/studies/streak-reversal-1m.json"
+relatedSlugs: ["apertura-rango-volatilidad", "clustering-volatilidad-intradia", "huecos-fin-de-semana"]
+hasInteractiveLab: true
+labId: "streak-reversal-1m"
+accordions:
+  - title: "Hipótesis y definición exacta"
+    content: "Definimos una vela negativa cuando el cierre es estrictamente inferior a la apertura (C_t < O_t). Una racha de longitud k exige k velas bajistas consecutivas sin interrupción. Se evalúa tanto el evento aislado como la dependencia del horizonte (+1m, +3m, +5m, +15m y +30m)."
+  - title: "Muestra, costes y posibles sesgos"
+    content: "Los valores actuales proceden de una serie sintética de demostración pensada para validar la lectura visual. Al exportar los datos desde backtesting-engine habrá que revisar spread efectivo, deslizamiento en velas de baja liquidez y solapamiento de rachas (por ejemplo, si k=8 también cuenta dentro de k=7)."
+  - title: "Cómo reproducir con el motor privado"
+    content: "El cálculo crudo vive en backtesting-engine (privado) y exporta únicamente métricas agregadas al esquema src/data/studies/streak-reversal-1m.json. El cuaderno público en research-notebooks reproduce las ecuaciones y pruebas estadísticas sobre un dataset de ejemplo."
+---
+
+## Planteamiento
+
+Una de las intuiciones más repetidas en operativa intradía es la del **agotamiento tras una secuencia larga de velas en el mismo sentido**: si el precio cae durante siete minutos seguidos, ¿aumenta realmente la probabilidad de ver un giro al minuto siguiente o simplemente estamos proyectando la *falacia del jugador* sobre ruido?
+
+Este estudio convierte esa pregunta en un objeto medible. Para cada activo y cada longitud de racha $k \in \{1, \dots, 10\}$, estimamos la probabilidad condicional de que el cierre a horizonte $h$ supere el cierre de la última vela negativa:
+
+$$
+\hat{p}_{k, h} = \frac{1}{N_k} \sum_{t \in \mathcal{S}_k} \mathbf{1}\!\left(C_{t+h} > C_t\right)
+$$
+
+donde $\mathcal{S}_k$ es el conjunto de índices temporales en los que se cumple $C_{t-j} < O_{t-j}$ para todo $j = 0, \dots, k-1$.
+
+## Incertidumbre y contraste frente a la base
+
+En velas de 1 minuto la muestra total es enorme, pero el número de episodios $N_k$ decae de forma aproximadamente geométrica ($\sim 0{,}5^k$). Por eso nunca basta con mirar el porcentaje puntual: acompañamos cada celda con su **intervalo de confianza de Wilson al 95 %**:
+
+$$
+\text{IC}_{95\%} = \frac{\hat{p} + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}, \qquad z = 1{,}96
+$$
+
+y medimos la desviación frente a la probabilidad incondicional $p_{0,h}$ del propio activo (no contra un teórico 50 %):
+
+$$
+z_{k,h} = \frac{\hat{p}_{k,h} - p_{0,h}}{\sqrt{p_{0,h}(1 - p_{0,h}) / N_k}}
+$$
+
+> **Nota de lectura:** Que $\hat{p}_{k,h}$ sea estadísticamente distinto de $p_{0,h}$ no implica automáticamente una estrategia rentable. Si el retorno medio condicional no supera dos veces el coste efectivo (*spread* + comisión + deslizamiento), la ventaja desaparece en ejecución real.
+
+## Qué revisar al cargar datos reales del motor
+
+| Dimensión | Qué vigilar | Riesgo si se ignora |
+| --- | --- | --- |
+| **Definición de racha** | Racha exacta ($k=7$ y $C_{t-7} \ge O_{t-7}$) vs. racha acumulada ($\ge 7$) | Contar el mismo episodio varias veces |
+| **Solapamiento** | Agrupar o purgar ventanas cuando $h > 1$ | Inflar artificialmente el estadístico $z$ |
+| **Sesión / liquidez** | Separar Londres, NY y horas asiáticas | Mezclar regímenes de spread muy distintos |
+| **Velas doji** | Tratar explícitamente $C_t = O_t$ | Alterar el tamaño muestral $N_k$ |
+| **Costes** | Restar el spread típico de la propia hora | Confundir rebote *bid-ask* con alfa real |
+
+## Contrato JSON para `backtesting-engine`
+
+Cuando el motor privado termine un barrido histórico, solo necesita escribir un archivo con esta estructura (sin subir datos de mercado propietarios ni código de ejecución):
+
+```json
+{
+  "schemaVersion": "1.0.0",
+  "studyId": "siete-velas-rojas-1m",
+  "sourceMode": "backtesting-engine",
+  "generatedAt": "2026-12-25",
+  "assets": [
+    {
+      "symbol": "EURUSD",
+      "totalBars1m": 1080000,
+      "spreadAssumptionBps": 0.7,
+      "horizons": [1, 3, 5, 15, 30],
+      "byStreak": { "7": [ /* StreakHorizonStats[] */ ] }
+    }
+  ]
+}
+```

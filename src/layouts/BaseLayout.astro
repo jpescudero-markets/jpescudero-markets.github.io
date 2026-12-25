@@ -1,0 +1,111 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@/styles/global.css';
+import { SITE } from '@/config/site';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  hideHeaderBorder?: boolean;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.shortBio,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.siteUrl);
+---
+
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl.toString()} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.name} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl.toString()} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+
+    <!-- Typography: Inter (clean Swiss neo-grotesque aligned to Neue Haas Unica) + IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Astro ClientRouter for smooth SPA-like View Transitions -->
+    <ClientRouter />
+
+    <!-- Default to Everyday Needs gallery light mode unless user chose dark -->
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('jp-markets-theme');
+        const theme = stored === 'light' || stored === 'dark' ? stored : 'light';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+      })();
+    </script>
+  </head>
+  <body class="relative flex min-h-screen flex-col font-sans antialiased">
+    <!-- Persistent Top Scroll Progress Hairline -->
+    <div
+      id="scroll-progress-bar"
+      class="scroll-progress-bar"
+      aria-hidden="true"
+      transition:persist="scroll-progress"
+    ></div>
+
+    <!-- Persistent Awwwards Page Transition Curtain -->
+    <div
+      id="page-transition-curtain"
+      class="page-transition-curtain"
+      aria-hidden="true"
+      transition:persist="page-curtain"
+    >
+      <span class="curtain-wordmark">jpescudero / markets</span>
+    </div>
+
+    <!-- Persistent Custom Square Reticle Cursor (preserved from jpescudero.github.io) -->
+    <div
+      id="sq-cursor-frame"
+      class="sq-cursor-frame"
+      aria-hidden="true"
+      transition:persist="sq-cursor-frame"
+    >
+      <span class="sq-cursor-corner sq-cursor-corner--tl"></span>
+      <span class="sq-cursor-corner sq-cursor-corner--tr"></span>
+      <span class="sq-cursor-corner sq-cursor-corner--bl"></span>
+      <span class="sq-cursor-corner sq-cursor-corner--br"></span>
+      <span id="sq-cursor-label" class="sq-cursor-label"></span>
+    </div>
+    <div
+      id="sq-cursor-core"
+      class="sq-cursor-core"
+      aria-hidden="true"
+      transition:persist="sq-cursor-core"
+    ></div>
+
+    <Header />
+
+    <main class="relative z-10 flex-1" transition:name="page-main">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      import '@/scripts/motion';
+    </script>
+  </body>
+</html>

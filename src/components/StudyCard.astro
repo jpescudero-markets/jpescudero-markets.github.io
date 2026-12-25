@@ -1,0 +1,89 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import StatusIndicator from '@/components/StatusIndicator.astro';
+
+interface Props {
+  study: CollectionEntry<'estudios'>;
+  compact?: boolean;
+}
+
+const { study, compact = false } = Astro.props;
+const { data } = study;
+const slug = study.id.replace(/\.(md|mdx)$/, '');
+const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-grain`;
+---
+
+<article
+  data-study-card
+  data-reveal-item
+  data-category={data.category.toLowerCase()}
+  data-status={data.status}
+  class="group flex flex-col"
+>
+  <!-- 4:5 Portrait Gallery Plate (Everyday Needs proportions, zero border-radius, zero drop shadow) -->
+  <a
+    href={`/estudios/${slug}`}
+    data-cursor="card"
+    data-cursor-label={data.hasInteractiveLab ? 'explorar' : 'leer'}
+    class:list={[
+      'plate-reticle block aspect-[4/5] w-full overflow-hidden transition-transform duration-500 ease-out',
+      plateToneClass,
+    ]}
+  >
+    <canvas
+      data-study-plate={data.plateKind}
+      data-plate-tone={data.plateTone}
+      aria-label={`Visualización interactiva para ${data.title}`}
+      class="block h-full w-full"
+    ></canvas>
+
+    <!-- Quiet Top Corner Metadata -->
+    <div class="pointer-events-none absolute top-3.5 right-3.5 left-3.5 z-10 flex items-center justify-between gap-2">
+      <StatusIndicator status={data.status} onLight={data.plateTone === 'stone'} />
+      <span
+        class:list={[
+          'font-mono text-[10px] tracking-[0.06em]',
+          data.plateTone === 'stone' ? 'text-[#2d2d2f]/80' : 'text-[#f3f3f3]/82',
+        ]}
+      >
+        {data.index}
+      </span>
+    </div>
+  </a>
+
+  <!-- Quiet Below-Plate Editorial Caption (mirrors Everyday Needs product cards) -->
+  <div class="mt-4 flex flex-col gap-1.5">
+    <div class="flex items-baseline justify-between gap-3">
+      <p class="ed-caption">{data.category}</p>
+      <p class="ed-micro shrink-0">{data.timeframe}</p>
+    </div>
+
+    <h3 class:list={['font-normal text-[var(--fg)] transition-colors group-hover:text-[var(--accent)]', compact ? 'text-[14px] leading-snug' : 'text-[15.5px] leading-[1.38]']}>
+      <a href={`/estudios/${slug}`} data-cursor-label="abrir" class="ed-link">
+        {data.shortTitle}
+      </a>
+    </h3>
+
+    <div class="mt-0.5 flex items-baseline justify-between gap-4">
+      <p class="text-[12.5px] text-[var(--fg-muted)] tabular-nums">
+        {data.headlineMetric.value}
+        <span class="ml-1 text-[11px] opacity-80">{data.headlineMetric.label}</span>
+      </p>
+      {data.dataStatus === 'demo-sintetica' && (
+        <span class="shrink-0 font-mono text-[9.5px] tracking-[0.04em] text-[var(--fg-muted)] opacity-75">
+          demo
+        </span>
+      )}
+    </div>
+
+    {!compact && (
+      <p class="mt-1 line-clamp-2 text-[12.5px] leading-[1.6] text-[var(--fg-muted)]">
+        {data.tagline}
+      </p>
+    )}
+  </div>
+</article>
+
+<script>
+  import '@/scripts/study-plate-canvas';
+</script>

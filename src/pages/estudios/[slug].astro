@@ -1,0 +1,267 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AccordionItem from '@/components/AccordionItem.astro';
+import StatusIndicator from '@/components/StatusIndicator.astro';
+import StreakReversionLab from '@/components/StreakReversionLab.astro';
+import StudyCard from '@/components/StudyCard.astro';
+import { SITE } from '@/config/site';
+import streakDemoData from '@/data/studies/streak-reversal-1m.json';
+import type { StreakReversionDataset } from '@/lib/studies/types';
+
+export async function getStaticPaths() {
+  const estudios = await getCollection('estudios');
+  return estudios.map((study) => ({
+    params: { slug: study.id.replace(/\.(md|mdx)$/, '') },
+    props: { study, allStudies: estudios },
+  }));
+}
+
+const { study, allStudies } = Astro.props;
+const { data } = study;
+const { Content } = await render(study);
+
+const isStreakLab = data.hasInteractiveLab && data.labId === 'streak-reversal-1m';
+const streakDataset: StreakReversionDataset | null = isStreakLab
+  ? (streakDemoData as StreakReversionDataset)
+  : null;
+
+const relatedStudies = allStudies
+  .filter((s) => s.id !== study.id)
+  .sort((a, b) => {
+    const aRel = data.relatedSlugs.includes(a.id.replace(/\.(md|mdx)$/, '')) ? 0 : 1;
+    const bRel = data.relatedSlugs.includes(b.id.replace(/\.(md|mdx)$/, '')) ? 0 : 1;
+    return aRel - bRel || a.data.index.localeCompare(b.data.index);
+  })
+  .slice(0, 3);
+
+const formattedDate = data.date.toLocaleDateString('es-ES', {
+  year: 'numeric',
+  month: 'long',
+});
+
+const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-grain`;
+---
+
+<BaseLayout title={`${data.title} — ${SITE.brandTop} ${SITE.brandBottom}`} description={data.summary}>
+  <article class="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-8 lg:px-14 lg:pt-8">
+    <!-- Asymmetric PDP Fold (Everyday Needs 62% Visual Stage / 35% Sticky Right Column) -->
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.72fr)_minmax(300px,0.95fr)] lg:gap-12">
+      <!-- Left Visual Stage -->
+      <div class="min-w-0" data-hero-fade>
+        {
+          isStreakLab && streakDataset ? (
+            <StreakReversionLab initialDataset={streakDataset} />
+          ) : (
+            <div class:list={['aspect-[4/3] w-full max-h-[600px]', plateToneClass]} data-study-card>
+              <canvas
+                data-study-plate={data.plateKind}
+                data-plate-tone={data.plateTone}
+                aria-label={`Lámina visual de ${data.title}`}
+                class="block h-full w-full"
+              ></canvas>
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Right Sticky Editorial Column (Everyday Needs Product Detail Rhythm) -->
+      <aside class="lg:sticky lg:top-24 lg:self-start" data-hero-fade>
+        <div class="flex items-center justify-between gap-3">
+          <a href="/estudios" data-cursor-label="volver" class="text-[12px] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]">
+            {data.category} &middot; Estudio {data.index}
+          </a>
+          <StatusIndicator status={data.status} subtle />
+        </div>
+
+        <h1 class="ed-h1 mt-3 text-[var(--fg)]">
+          {data.title}
+        </h1>
+
+        <!-- Hero Metric (analogous to price slot on Everyday Needs PDP) -->
+        <div class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span id="pdp-headline-metric" class="text-[24px] font-normal tracking-[-0.02em] text-[var(--fg)] tabular-nums">
+            {data.headlineMetric.value}
+          </span>
+          <span id="pdp-headline-label" class="text-[12.5px] text-[var(--fg-muted)]">
+            {data.headlineMetric.label}
+          </span>
+        </div>
+        {data.headlineMetric.delta && (
+          <p id="pdp-headline-delta" class="ed-micro mt-1">
+            {data.headlineMetric.delta}
+          </p>
+        )}
+
+        <!-- Interactive Lab Controls (mirrors Everyday Needs minimal borderless Quantity stepper!) -->
+        {
+          isStreakLab && streakDataset && (
+            <div class="mt-7 space-y-5 border-t border-[var(--border)] pt-6">
+              <!-- Asset selector -->
+              <div>
+                <p class="mb-2 text-[11.5px] text-[var(--fg-muted)]">Activo (muestra sintética)</p>
+                <div class="flex flex-wrap gap-2">
+                  {streakDataset.assets.map((asset, idx) => (
+                    <button
+                      type="button"
+                      data-asset-idx={idx}
+                      data-cursor-label="activo"
+                      class:list={[
+                        'cursor-pointer border px-3 py-1.5 font-mono text-[11px] transition-colors',
+                        idx === 0
+                          ? 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--fg)]'
+                          : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]',
+                      ]}
+                    >
+                      {asset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <!-- Borderless minimal stepper (k negative candles) -->
+              <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+                <label class="text-[12.5px] text-[var(--fg)]">Velas negativas (k)</label>
+                <div class="flex items-center gap-4 tabular-nums">
+                  <span id="pdp-streak-value" class="min-w-[1.5rem] text-center font-mono text-[14px] text-[var(--fg)]">
+                    7
+                  </span>
+                  <button
+                    type="button"
+                    id="pdp-streak-minus"
+                    aria-label="Reducir número de velas negativas"
+                    data-cursor-label="−"
+                    class="flex h-7 w-7 cursor-pointer items-center justify-center text-[16px] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
+                  >
+                    &minus;
+                  </button>
+                  <button
+                    type="button"
+                    id="pdp-streak-plus"
+                    aria-label="Aumentar número de velas negativas"
+                    data-cursor-label="+"
+                    class="flex h-7 w-7 cursor-pointer items-center justify-center text-[16px] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <!-- Horizon buttons -->
+              <div>
+                <p class="mb-2 text-[11.5px] text-[var(--fg-muted)]">Horizonte posterior</p>
+                <div class="grid grid-cols-5 gap-1.5">
+                  {streakDataset.assets[0].horizons.map((h) => (
+                    <button
+                      type="button"
+                      data-horizon-val={h}
+                      data-cursor-label={`+${h}m`}
+                      class:list={[
+                        'cursor-pointer border py-1.5 font-mono text-[11px] transition-colors',
+                        h === 1
+                          ? 'border-[var(--border-strong)] bg-[var(--fg)] text-[var(--bg)]'
+                          : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]',
+                      ]}
+                    >
+                      +{h}m
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )
+        }
+
+        <!-- Primary Full-Width Rectangular CTA (Everyday Needs signature button) -->
+        <div class="mt-7 flex flex-col gap-2.5">
+          {data.notebookUrl && (
+            <a
+              href={data.notebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-magnetic
+              data-cursor-label="notebook"
+              class="btn-primary w-full"
+            >
+              <span>Abrir notebook teórico en GitHub &#8599;</span>
+            </a>
+          )}
+          <a href="#teoria" data-cursor-label="teoría" class="btn-secondary w-full">
+            <span>Leer base teórica y metodología</span>
+          </a>
+        </div>
+
+        <p class="mt-4 text-[11.5px] leading-[1.6] text-[var(--fg-muted)]">
+          {data.dataStatus === 'demo-sintetica'
+            ? 'Nota: se muestran datos sintéticos calibrados para validar la estructura. Listo para reemplazar por el JSON de backtesting-engine.'
+            : `Datos verificados exportados por backtesting-engine · ${formattedDate}.`}
+        </p>
+
+        <!-- Minimal Hairline + Accordions (Everyday Needs signature!) -->
+        {data.accordions.length > 0 && (
+          <div class="mt-7">
+            {data.accordions.map((acc, i) => (
+              <AccordionItem title={acc.title} content={acc.content} open={i === 0} />
+            ))}
+          </div>
+        )}
+      </aside>
+    </div>
+
+    <!-- Below the Fold: Breadcrumb + Narrative Prose + KaTeX -->
+    <div id="teoria" class="mt-16 border-t border-[var(--border)] pt-12 scroll-mt-24 lg:mt-24 lg:grid lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8">
+      <div class="mb-8 lg:mb-0">
+        <nav aria-label="Ruta" class="text-[12px] text-[var(--fg-muted)]">
+          <a href="/" class="hover:text-[var(--fg)]">Inicio</a>
+          <span class="mx-1.5">/</span>
+          <a href="/estudios" class="hover:text-[var(--fg)]">Estudios</a>
+        </nav>
+
+        <dl class="mt-8 space-y-3 text-[12px] text-[var(--fg-muted)]">
+          <div>
+            <dt class="ed-micro">Temporalidad</dt>
+            <dd class="mt-0.5 text-[var(--fg)]">{data.timeframe}</dd>
+          </div>
+          <div>
+            <dt class="ed-micro">Universo</dt>
+            <dd class="mt-0.5 text-[var(--fg)]">{data.universe}</dd>
+          </div>
+          <div>
+            <dt class="ed-micro">Fecha</dt>
+            <dd class="mt-0.5 text-[var(--fg)]">{formattedDate}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="max-w-2xl">
+        <p class="mb-8 text-[15.5px] leading-[1.72] text-[var(--fg-secondary)]">
+          {data.summary}
+        </p>
+
+        <div class="prose max-w-none prose-headings:scroll-mt-24 prose-p:leading-[1.75] prose-a:text-[var(--accent)] prose-a:no-underline hover:prose-a:underline prose-code:bg-[var(--bg-subtle)] prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.84em] prose-code:before:content-none prose-code:after:content-none">
+          <Content />
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Studies 3-Column Strip (mirrors Everyday Needs "You might also like") -->
+    <section class="mt-24 border-t border-[var(--border)] pt-14">
+      <div class="mb-10 flex items-baseline justify-between gap-4">
+        <h2 class="ed-h2 text-[var(--fg)]">Otros estudios relacionados</h2>
+        <a href="/estudios" class="ed-link text-[12.5px] text-[var(--fg-muted)] hover:text-[var(--fg)]">
+          Ver todos &rarr;
+        </a>
+      </div>
+
+      <div class="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
+        {relatedStudies.map((rel) => <StudyCard study={rel} compact />)}
+      </div>
+    </section>
+  </article>
+
+  {!isStreakLab && (
+    <script>
+      import '@/scripts/study-plate-canvas';
+    </script>
+  )}
+</BaseLayout>

@@ -1,0 +1,133 @@
+---
+import type { StreakReversionDataset } from '@/lib/studies/types';
+
+interface Props {
+  initialDataset: StreakReversionDataset;
+}
+
+const { initialDataset } = Astro.props;
+const defaultAsset = initialDataset.assets[0];
+---
+
+<div
+  id="streak-lab-root"
+  class="flex flex-col"
+>
+  <!-- Matte Sage Textured Visual Stage (Everyday Needs PDP left bleed vibe) -->
+  <div class="plate-surface plate-surface--sage plate-grain p-4 sm:p-6 lg:p-8">
+    <div class="relative z-10 bg-[#f6f5f1] text-[#2d2e2f]">
+      <!-- Top Minimal Instrument Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfddd6] px-4 py-3 sm:px-6">
+        <div class="flex flex-wrap items-center gap-1 sm:gap-5" role="tablist" aria-label="Vista del estudio">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-lab-view="anatomy"
+            data-cursor-label="vista"
+            class="lab-tab border-b border-[#2d2e2f] py-1 text-[12.5px] font-medium text-[#2d2e2f] transition-colors cursor-pointer px-2 sm:px-0"
+          >
+            Anatomía
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-lab-view="matrix"
+            data-cursor-label="vista"
+            class="lab-tab border-b border-transparent py-1 text-[12.5px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-2 sm:px-0"
+          >
+            Matriz k × h
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-lab-view="distribution"
+            data-cursor-label="vista"
+            class="lab-tab border-b border-transparent py-1 text-[12.5px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-2 sm:px-0"
+          >
+            Distribución
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-lab-view="episodes"
+            data-cursor-label="vista"
+            class="lab-tab border-b border-transparent py-1 text-[12.5px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-2 sm:px-0"
+          >
+            Episodios
+          </button>
+        </div>
+
+        <span class="font-mono text-[10px] tracking-[0.04em] text-[#666862]">
+          {initialDataset.sourceMode === 'synthetic-demo' ? 'DEMO · Serie sintética' : 'MOTOR · Verificado'}
+        </span>
+      </div>
+
+      <!-- Canvas Stage -->
+      <div class="relative h-[380px] w-full sm:h-[440px] lg:h-[470px]">
+        <canvas
+          id="streak-lab-canvas"
+          aria-label="Laboratorio interactivo de reversión tras racha de velas negativas en 1 minuto"
+          class="block h-full w-full"
+        ></canvas>
+
+        <!-- Quiet interactive tooltip overlay -->
+        <div
+          id="streak-lab-tooltip"
+          class="pointer-events-none absolute top-4 left-4 hidden border border-[#d6d3cb] bg-[#faf9f5]/95 px-3 py-2 font-mono text-[10.5px] leading-snug text-[#2d2e2f] backdrop-blur-xs"
+        ></div>
+      </div>
+
+      <!-- Episode Replay Sub-Bar (visible only in Episodios tab) -->
+      <div
+        id="streak-episodes-bar"
+        class="hidden flex-wrap items-center justify-between gap-3 border-t border-[#dfddd6] px-4 py-3 sm:px-6"
+      >
+        <div class="flex flex-wrap items-center gap-2" id="streak-episodes-list"></div>
+        <button
+          type="button"
+          id="streak-replay-btn"
+          data-cursor-label="replay"
+          class="border border-[#2d2e2f] px-3 py-1 text-[11.5px] text-[#2d2e2f] transition-colors hover:bg-[#2d2e2f] hover:text-[#f6f5f1] cursor-pointer"
+        >
+          Reproducir vela a vela
+        </button>
+      </div>
+
+      <!-- Bottom Telemetry Readout Strip -->
+      <div class="grid grid-cols-2 divide-y divide-[#dfddd6] border-t border-[#dfddd6] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div class="px-4 py-3.5 sm:px-5">
+          <p class="font-mono text-[10px] text-[#6a6c66]">Muestra (n)</p>
+          <p id="lab-stat-n" class="mt-0.5 text-[15px] font-medium text-[#2d2e2f] tabular-nums">—</p>
+        </div>
+        <div class="px-4 py-3.5 sm:px-5">
+          <p class="font-mono text-[10px] text-[#6a6c66]">IC Wilson 95%</p>
+          <p id="lab-stat-ci" class="mt-0.5 text-[15px] font-medium text-[#2d2e2f] tabular-nums">—</p>
+        </div>
+        <div class="px-4 py-3.5 sm:px-5">
+          <p class="font-mono text-[10px] text-[#6a6c66]">Retorno medio</p>
+          <p id="lab-stat-bps" class="mt-0.5 text-[15px] font-medium text-[#2d2e2f] tabular-nums">—</p>
+        </div>
+        <div class="px-4 py-3.5 sm:px-5">
+          <p class="font-mono text-[10px] text-[#6a6c66]">Estadístico z</p>
+          <p id="lab-stat-z" class="mt-0.5 text-[15px] font-medium text-[#2d2e2f] tabular-nums">—</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Specimen Plate Footnote -->
+    <div class="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#f3f3f3]/80">
+      <p id="lab-caption-asset">{defaultAsset.label} &middot; {defaultAsset.period}</p>
+      <p class="font-mono text-[10px]">spread supuesto: <span id="lab-caption-spread">{defaultAsset.spreadAssumptionBps.toFixed(1).replace('.', ',')}</span> bps</p>
+    </div>
+  </div>
+</div>
+
+<script id="streak-initial-data" type="application/json" set:html={JSON.stringify(initialDataset)} />
+
+<script>
+  import '@/scripts/streak-lab';
+</script>

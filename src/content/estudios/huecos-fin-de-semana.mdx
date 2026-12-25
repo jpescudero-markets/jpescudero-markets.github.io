@@ -1,0 +1,32 @@
+---
+index: "03"
+title: "Cierre de huecos de fin de semana"
+shortTitle: "Huecos de apertura semanal"
+summary: "Análisis de la tasa de cierre de gaps entre el cierre del viernes y la apertura del domingo/lunes en divisas y futuros líquidos según el tamaño normalizado del salto."
+tagline: "Cuándo tiende a cerrarse el hueco semanal y cuánto tiempo exige aguantar la desviación adversa."
+date: 2026-12-12
+featured: true
+status: "proximamente"
+dataStatus: "demo-sintetica"
+category: "Gaps"
+plateTone: "stone"
+plateKind: "weekend-gap"
+timeframe: "15m / 1h"
+universe: "FX Majors"
+headlineMetric:
+  value: "Próximo"
+  label: "planificado"
+tags: ["gaps", "fx", "semanal"]
+notebookUrl: "https://github.com/jpescudero-markets/research-notebooks"
+relatedSlugs: ["siete-velas-rojas-1m", "apertura-rango-volatilidad", "clustering-volatilidad-intradia"]
+hasInteractiveLab: false
+accordions:
+  - title: "Enfoque previsto"
+    content: "Medir la probabilidad de toque al cierre del viernes ajustada por el spread de apertura del domingo y el coste de mantener la posición durante los primeros tramos asiáticos."
+---
+
+## Hipótesis de partida
+
+En mercados de divisas, parte de los huecos de fin de semana responden a ruido de liquidez o noticias de impacto acotado que el flujo del lunes absorbe. Sin embargo, el mito del *«todos los gaps se cierran»* oculta colas extremadamente pesadas cuando el salto nace de un cambio de régimen macro.
+
+El objetivo de esta ficha es cuantificar la distribución conjunta de **probabilidad de cierre**, **tiempo hasta el cierre** y **excursión adversa máxima** (MAE) para distinguir ambos mundos.

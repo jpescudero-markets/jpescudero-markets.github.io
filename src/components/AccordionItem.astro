@@ -1,0 +1,25 @@
+---
+interface Props {
+  title: string;
+  content: string;
+  open?: boolean;
+}
+
+const { title, content, open = false } = Astro.props;
+---
+
+<details class="ed-accordion border-t border-[var(--border)] last:border-b" open={open}>
+  <summary
+    data-cursor-label="leer"
+    class="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left text-[13px] font-normal text-[var(--fg)] transition-colors hover:text-[var(--accent)]"
+  >
+    <span>{title}</span>
+    <span class="acc-plus relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center text-[var(--fg-muted)]" aria-hidden="true">
+      <span class="absolute h-[1px] w-3 bg-current"></span>
+      <span class="absolute h-3 w-[1px] bg-current"></span>
+    </span>
+  </summary>
+  <div class="acc-body pb-5 pr-6 text-[12.5px] leading-[1.7] text-[var(--fg-muted)]">
+    {content}
+  </div>
+</details>

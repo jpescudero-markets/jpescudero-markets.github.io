@@ -1,0 +1,66 @@
+---
+import type { PortfolioSnapshot } from '@/lib/studies/types';
+
+interface Props {
+  snapshot: PortfolioSnapshot;
+}
+
+const { snapshot } = Astro.props;
+---
+
+<div class="border border-[var(--border)] bg-[var(--bg-elevated)]">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3.5">
+    <div class="flex items-center gap-4 text-[12.5px]">
+      <span class="font-medium text-[var(--fg)]">Curva de capital (base 100)</span>
+      <span class="hidden items-center gap-1.5 text-[11.5px] text-[var(--fg-muted)] sm:inline-flex">
+        <span class="inline-block h-[2px] w-3 bg-[var(--accent)]"></span>
+        <span>Cartera</span>
+      </span>
+      <span class="hidden items-center gap-1.5 text-[11.5px] text-[var(--fg-muted)] sm:inline-flex">
+        <span class="inline-block h-[1px] w-3 border-t border-dashed border-[var(--fg-muted)]"></span>
+        <span>Referencia</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-1" role="group" aria-label="Rango temporal">
+      {[
+        { label: '1M', count: 22 },
+        { label: '3M', count: 63 },
+        { label: '6M', count: 126 },
+        { label: '1A', count: 252 },
+      ].map((r, i) => (
+        <button
+          type="button"
+          data-port-range={r.count}
+          data-cursor-label="rango"
+          class:list={[
+            'px-2.5 py-1 font-mono text-[10.5px] transition-colors cursor-pointer border',
+            i === 3
+              ? 'border-[var(--border-strong)] bg-[var(--fg)] text-[var(--bg)]'
+              : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]',
+          ]}
+        >
+          {r.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="relative h-[340px] w-full sm:h-[380px]">
+    <canvas
+      id="portfolio-equity-canvas"
+      aria-label="Curva de capital y drawdown histórico de la cartera"
+      class="block h-full w-full"
+    ></canvas>
+    <div
+      id="portfolio-tooltip"
+      class="pointer-events-none absolute top-4 left-4 hidden border border-[var(--border-strong)] bg-[var(--bg-elevated)]/95 px-3 py-2 font-mono text-[10.5px] leading-snug text-[var(--fg)] backdrop-blur-xs"
+    ></div>
+  </div>
+</div>
+
+<script id="portfolio-curve-data" type="application/json" set:html={JSON.stringify(snapshot.equityCurve)} />
+
+<script>
+  import '@/scripts/portfolio-chart';
+</script>
