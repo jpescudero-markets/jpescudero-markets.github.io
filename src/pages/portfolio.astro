@@ -65,8 +65,8 @@ const metrics = [
 
           <div class="mt-6">
             <AccordionItem
-              title="Why QMO is linked directly instead of an iframe (and how to embed live metrics)"
-              content="Darwinex serves X-Frame-Options: SAMEORIGIN on darwinex.com/darwin/QMO, so browsers block raw iframe embeds outright. In addition, unauthenticated retail visitors from Spain see a CNMV regulatory access prompt on that page. Two clean upgrade paths are supported right here: (1) generate an official Darwinex Chart or Signature widget image from your logged-in dashboard and set darwin.widgetImageUrl (and optional widgetDarkImageUrl) in src/data/portfolio.json; or (2) add a scheduled GitHub Action using Darwinex OAuth2 API secrets to sync QMO quotes and D-Score into src/data/portfolio.json so the native Canvas chart renders live data in both light and dark themes."
+              title="How this DARWIN QMO embed works (and why it is not an iframe)"
+              content="Darwinex serves X-Frame-Options: SAMEORIGIN on darwinex.com/darwin/QMO, so browsers block raw iframe embeds outright, and unauthenticated retail visitors from Spain see a CNMV access prompt on that page. The chart above uses Darwinex's official auto-updated PNG widget instead. You can swap darwin.widgetImageUrl in src/data/portfolio.json to an English (-l-en.png) or dark (-d-en.png) widget URL generated from the English Darwinex dashboard at any time, or replace the demo curve below via a scheduled GitHub Action calling the Darwinex OAuth2 API."
             />
           </div>
 

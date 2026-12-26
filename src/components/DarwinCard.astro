@@ -90,34 +90,43 @@ const hasDarkWidget = Boolean(darwin.widgetDarkImageUrl);
 
   {hasWidget && darwin.url && (
     <div id="darwin-widget-slot" class="relative z-10 mt-8 border-t border-[#f3f3f3]/25 pt-7">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#f3f3f3]/75">
-        <span class="font-mono tracking-[0.04em]">Official Darwinex widget</span>
-        <a href={darwin.url} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-[#f3f3f3]">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#f3f3f3]/78">
+        <span class="font-mono tracking-[0.04em]">Official Darwinex live widget (1Y)</span>
+        <a
+          href={darwin.widgetHref ?? darwin.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline underline-offset-4 hover:text-[#f3f3f3]"
+        >
           View interactive profile &#8599;
         </a>
       </div>
       <a
-        href={darwin.url}
+        href={darwin.widgetHref ?? darwin.url}
         target="_blank"
         rel="noopener noreferrer"
         data-cursor-label="darwinex"
-        class="block border border-[#f3f3f3]/25 bg-[#f6f5f1] p-2 transition-opacity hover:opacity-95"
+        class="block border border-[#f3f3f3]/25 bg-[#f6f5f1] p-4 transition-opacity hover:opacity-95 sm:p-6"
       >
         <img
           src={darwin.widgetImageUrl!}
-          alt={`Official Darwinex performance widget for DARWIN ${darwin.ticker ?? ''}`}
+          alt={`Official Darwinex 1-year performance chart widget for DARWIN ${darwin.ticker ?? ''}`}
+          width="700"
+          height="410"
           loading="lazy"
           decoding="async"
-          class:list={['mx-auto block h-auto w-full max-w-full', hasDarkWidget ? 'dark:hidden' : '']}
+          class:list={['mx-auto block h-auto w-full max-w-[700px]', hasDarkWidget ? 'dark:hidden' : '']}
           onerror="this.closest('#darwin-widget-slot')?.classList.add('hidden')"
         />
         {hasDarkWidget && (
           <img
             src={darwin.widgetDarkImageUrl!}
-            alt={`Official Darwinex performance widget for DARWIN ${darwin.ticker ?? ''}`}
+            alt={`Official Darwinex 1-year performance chart widget for DARWIN ${darwin.ticker ?? ''}`}
+            width="700"
+            height="410"
             loading="lazy"
             decoding="async"
-            class="mx-auto hidden h-auto w-full max-w-full dark:block"
+            class="mx-auto hidden h-auto w-full max-w-[700px] dark:block"
             onerror="this.closest('#darwin-widget-slot')?.classList.add('hidden')"
           />
         )}

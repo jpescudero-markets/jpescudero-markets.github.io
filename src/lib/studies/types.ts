@@ -225,6 +225,7 @@ export interface PortfolioSnapshot {
     url: string | null;
     widgetImageUrl?: string | null;
     widgetDarkImageUrl?: string | null;
+    widgetHref?: string | null;
     note: string;
     regionalNote?: string;
   };
