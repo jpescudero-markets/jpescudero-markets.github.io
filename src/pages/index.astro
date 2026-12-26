@@ -104,7 +104,7 @@ const portAll = computeMonthlyMetrics(
           <div class="flex flex-wrap items-center gap-x-7 gap-y-2 text-[12.5px] text-[var(--fg-muted)]">
             <a href="/studies" data-cursor-label="studies" class="ed-link hover:text-[var(--fg)]">Studies</a>
             <a href="/portfolio" data-cursor-label="portfolio" class="ed-link hover:text-[var(--fg)]">Portfolio &amp; metrics</a>
-            <a href="/portfolio#darwin" data-cursor-label="darwin" class="ed-link hover:text-[var(--fg)]">DARWIN QMO</a>
+            <a href="/darwin" data-cursor-label="darwin" class="ed-link hover:text-[var(--fg)]">DARWIN QMO</a>
             <a href="/contact" data-cursor-label="contact" class="ed-link hover:text-[var(--fg)]">Contact</a>
           </div>
 
@@ -142,7 +142,7 @@ const portAll = computeMonthlyMetrics(
       <p class="ed-micro">02 / Track record</p>
       <h2 class="ed-h2 mt-2 text-[var(--fg)]">Portfolio &amp; Darwin</h2>
       <p class="mt-3 max-w-[180px] text-[12.5px] leading-[1.65] text-[var(--fg-muted)]">
-        Direct access to DARWIN QMO plus an illustrative curve slot ready for API sync.
+        Monthly indexed fund portfolio alongside the separate DARWIN QMO page.
       </p>
     </div>
 
@@ -204,17 +204,15 @@ const portAll = computeMonthlyMetrics(
 
           <div class="flex flex-wrap items-center gap-3">
             <a href="/portfolio" data-magnetic data-cursor-label="portfolio" class="btn-secondary">
-              <span>Portfolio &amp; DARWIN details</span>
+              <span>Portfolio &amp; metrics</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
             <a
-              href={SITE.links.darwinex}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor-label="darwinex"
+              href="/darwin"
+              data-cursor-label="darwin"
               class="ed-link px-1 text-[12.5px] text-[var(--fg-muted)] hover:text-[var(--fg)]"
             >
-              <span>Open QMO on Darwinex &#8599;</span>
+              <span>View DARWIN QMO &rarr;</span>
             </a>
           </div>
         </div>

@@ -1,10 +1,8 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import AccordionItem from '@/components/AccordionItem.astro';
-import DarwinCard from '@/components/DarwinCard.astro';
 import PortfolioEquityChart from '@/components/PortfolioEquityChart.astro';
 import { SITE } from '@/config/site';
-import darwinData from '@/data/darwin.json';
 import portfolioData from '@/data/portfolio.json';
 import {
   computeMonthlyMetrics,
@@ -13,10 +11,9 @@ import {
   formatSignedPct,
   slicePortfolioSeries,
 } from '@/lib/portfolio-metrics';
-import type { DarwinProfile, PortfolioPublicSnapshot } from '@/lib/studies/types';
+import type { PortfolioPublicSnapshot } from '@/lib/studies/types';
 
 const snapshot = portfolioData as PortfolioPublicSnapshot;
-const darwin = darwinData as DarwinProfile;
 
 const defaultRange = 'all' as const;
 const initialSlice = slicePortfolioSeries(snapshot.series, defaultRange);
@@ -76,8 +73,8 @@ const exposureGroups = [
 ---
 
 <BaseLayout
-  title={`Portfolio & DARWIN ${darwin.ticker ?? ''} — ${SITE.brandTop} ${SITE.brandBottom}`}
-  description="Live DARWIN QMO profile plus indexed monthly equity fund portfolio tracking (base 100, EUR, zero EUR amounts disclosed)."
+  title={`Portfolio & metrics — ${SITE.brandTop} ${SITE.brandBottom}`}
+  description="Indexed monthly equity fund portfolio tracking (base 100, EUR, closed months only, zero EUR amounts disclosed)."
 >
   <section class="mx-auto w-full max-w-[1440px] px-4 pt-14 sm:px-8 lg:px-14 lg:pt-16">
     <!-- Header -->
@@ -85,12 +82,12 @@ const exposureGroups = [
       <div>
         <div class="mb-3 inline-flex items-center gap-2 font-mono text-[10.5px] text-[var(--fg-muted)]">
           <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-          <span>Live DARWIN QMO profile &middot; Indexed monthly equity portfolio</span>
+          <span>Indexed monthly equity portfolio &middot; {snapshot.currency}</span>
         </div>
         <h1 class="ed-h1 text-[var(--fg)]">Portfolio &amp; metrics</h1>
       </div>
       <p class="max-w-md text-[13px] leading-[1.68] text-[var(--fg-muted)] sm:text-right">
-        Public base-{snapshot.base.toFixed(0)} monthly TWR index ({snapshot.currency}, {snapshot.fiscal_mode}, {snapshot.inflation_mode}, {snapshot.price_mode}). No EUR amounts or real share counts are published. Separate from DARWIN QMO.
+        Public base-{snapshot.base.toFixed(0)} monthly TWR index ({snapshot.currency}, {snapshot.fiscal_mode}, {snapshot.inflation_mode}, {snapshot.price_mode}). No EUR amounts or real share counts are published.
       </p>
     </div>
 
@@ -106,10 +103,10 @@ const exposureGroups = [
         <p class="mt-1 font-mono text-[12px] text-[var(--fg)]">{updatedDate}</p>
 
         <nav aria-label="Portfolio sections" class="mt-8 flex flex-col items-start gap-2.5 border-t border-[var(--border)] pt-5 text-[12.5px] text-[var(--fg-muted)]">
-          <a href="#darwin" class="ed-link hover:text-[var(--fg)]">DARWIN QMO</a>
           <a href="#curve" class="ed-link hover:text-[var(--fg)]">Curve &amp; drawdown</a>
           <a href="#allocation" class="ed-link hover:text-[var(--fg)]">Allocation</a>
           <a href="#positions" class="ed-link hover:text-[var(--fg)]">Exposure</a>
+          <a href="/darwin" class="ed-link hover:text-[var(--fg)]">DARWIN QMO &rarr;</a>
         </nav>
 
         <p class="mt-8 border-t border-[var(--border)] pt-5 text-[11.5px] leading-[1.6] text-[var(--fg-muted)]">
@@ -118,41 +115,8 @@ const exposureGroups = [
       </aside>
 
       <div class="space-y-20">
-        <!-- Dedicated Live DARWIN QMO Slot -->
-        <section id="darwin" class="scroll-mt-24" data-reveal>
-          <DarwinCard darwin={darwin} />
-
-          <div class="mt-6">
-            <AccordionItem
-              title="How this DARWIN QMO embed works (and why it is not an iframe)"
-              content="Darwinex serves X-Frame-Options: SAMEORIGIN on darwinex.com/darwin/QMO, so browsers block raw iframe embeds outright, and unauthenticated retail visitors from Spain see a CNMV access prompt on that page. The chart above uses Darwinex's official auto-updated PNG widget instead, configured separately in src/data/darwin.json so the indexed fund portfolio below stays decoupled from DARWIN QMO."
-            />
-          </div>
-
-          <!-- 4-Step Roadmap -->
-          <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { step: '01', title: 'Statistical study', desc: 'Hypothesis, exact definitions, and confidence intervals.', active: false },
-              { step: '02', title: 'Realistic backtest', desc: 'Simulation with real spreads, slippage, and out-of-sample splits.', active: false },
-              { step: '03', title: 'Incubation & risk', desc: 'Forward monitoring before scaling systematic exposure.', active: false },
-              { step: '04', title: 'Live DARWIN (QMO)', desc: 'Public Darwinex ticker linked directly; separate from funds below.', active: true },
-            ].map((item) => (
-              <div class:list={['border-t pt-4', item.active ? 'border-[var(--accent)]' : 'border-[var(--border)]']}>
-                <p class="ed-micro flex items-center gap-2">
-                  <span>{item.step}</span>
-                  {item.active && (
-                    <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-                  )}
-                </p>
-                <p class="mt-2 text-[13.5px] font-medium text-[var(--fg)]">{item.title}</p>
-                <p class="mt-1.5 text-[12.5px] leading-[1.6] text-[var(--fg-muted)]">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
         <!-- Metrics Strip + Interactive Monthly Chart -->
-        <section id="curve" class="scroll-mt-24 border-t border-[var(--border)] pt-12" data-reveal data-portfolio-scope>
+        <section id="curve" class="scroll-mt-24" data-reveal data-portfolio-scope>
           <div class="mb-6 flex flex-wrap items-baseline justify-between gap-3">
             <div>
               <h2 class="ed-h2 text-[var(--fg)]">Indexed monthly portfolio curve</h2>
@@ -161,7 +125,7 @@ const exposureGroups = [
               </p>
             </div>
             <span class="ed-micro">
-              closed months only &middot; vs {snapshot.benchmark.ticker} &middot; not QMO
+              closed months only &middot; vs {snapshot.benchmark.ticker}
             </span>
           </div>
 
@@ -267,7 +231,7 @@ const exposureGroups = [
           </div>
 
           <p class="mt-8 border-t border-[var(--border)] pt-4 text-[11.5px] leading-[1.6] text-[var(--fg-muted)]">
-            Excludes ESOP, cash reserves, and mortgage liabilities. Asset class and region breakdowns are derived from fund mandates; virtual units are normalized strictly to the continuation anchor on {snapshot.continuation.anchor_date}.
+            Excludes ESOP, cash reserves, and mortgage liabilities. Asset class and region breakdowns are derived from fund mandates; virtual units are normalized strictly to the continuation anchor on {snapshot.continuation.anchor_date}. Separate from <a href="/darwin" class="ed-link text-[var(--fg)] hover:text-[var(--accent)]">DARWIN QMO</a>.
           </p>
         </section>
       </div>

@@ -22,7 +22,7 @@ export const SITE = {
   nav: [
     { label: 'Studies', href: '/studies' },
     { label: 'Portfolio', href: '/portfolio' },
-    { label: 'Darwin QMO', href: '/portfolio#darwin' },
+    { label: 'Darwin QMO', href: '/darwin' },
     { label: 'Contact', href: '/contact' },
   ],
 } as const;

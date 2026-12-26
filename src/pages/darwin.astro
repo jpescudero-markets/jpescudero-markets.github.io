@@ -1,0 +1,114 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AccordionItem from '@/components/AccordionItem.astro';
+import DarwinCard from '@/components/DarwinCard.astro';
+import { SITE } from '@/config/site';
+import darwinData from '@/data/darwin.json';
+import type { DarwinProfile } from '@/lib/studies/types';
+
+const darwin = darwinData as DarwinProfile;
+
+const statusLabel = {
+  active: 'Live on Darwinex',
+  incubation: 'Incubation',
+  'in-preparation': 'In preparation',
+}[darwin.status];
+---
+
+<BaseLayout
+  title={`DARWIN ${darwin.ticker ?? ''} — ${SITE.brandTop} ${SITE.brandBottom}`}
+  description="Live DARWIN QMO track record on Darwinex, official auto-updated 1-year chart widget, and systematic validation roadmap."
+>
+  <section class="mx-auto w-full max-w-[1440px] px-4 pt-14 sm:px-8 lg:px-14 lg:pt-16">
+    <!-- Header -->
+    <div class="flex flex-col justify-between gap-6 border-b border-[var(--border)] pb-10 sm:flex-row sm:items-end" data-hero-fade>
+      <div>
+        <div class="mb-3 inline-flex items-center gap-2 font-mono text-[10.5px] text-[var(--fg-muted)]">
+          <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+          <span>Darwinex &middot; Live audited profile</span>
+        </div>
+        <h1 class="ed-h1 text-[var(--fg)]">DARWIN {darwin.ticker ?? ''}</h1>
+      </div>
+      <p class="max-w-md text-[13px] leading-[1.68] text-[var(--fg-muted)] sm:text-right">
+        Live systematic derivatives profile published on Darwinex. Tracked separately from the indexed monthly equity fund portfolio.
+      </p>
+    </div>
+
+    <!-- Main Asymmetric Grid -->
+    <div class="mt-10 grid gap-10 lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8">
+      <!-- Sticky Left Rail -->
+      <aside class="lg:sticky lg:top-24 lg:self-start" data-hero-fade>
+        <p class="ed-micro">Ticker</p>
+        <p class="mt-1 font-mono text-[12px] text-[var(--fg)]">{darwin.ticker ?? 'TBA'}</p>
+
+        <p class="ed-micro mt-5">Status</p>
+        <p class="mt-1 font-mono text-[12px] text-[var(--fg)]">{statusLabel}</p>
+
+        <nav aria-label="DARWIN sections" class="mt-8 flex flex-col items-start gap-2.5 border-t border-[var(--border)] pt-5 text-[12.5px] text-[var(--fg-muted)]">
+          <a href="#overview" class="ed-link hover:text-[var(--fg)]">Overview &amp; chart</a>
+          <a href="#roadmap" class="ed-link hover:text-[var(--fg)]">Roadmap</a>
+          <a href="/portfolio" class="ed-link hover:text-[var(--fg)]">Fund portfolio &rarr;</a>
+        </nav>
+
+        <p class="mt-8 border-t border-[var(--border)] pt-5 text-[11.5px] leading-[1.6] text-[var(--fg-muted)]">
+          Widget config: <code class="font-mono text-[10.5px] text-[var(--fg)]">src/data/darwin.json</code>. Completely decoupled from <code class="font-mono text-[10.5px] text-[var(--fg)]">src/data/portfolio.json</code>.
+        </p>
+      </aside>
+
+      <div class="space-y-16">
+        <!-- Dedicated Live DARWIN QMO Slot -->
+        <section id="overview" class="scroll-mt-24" data-reveal>
+          <DarwinCard darwin={darwin} />
+
+          <div class="mt-6">
+            <AccordionItem
+              title="How this DARWIN QMO embed works (and why it is not an iframe)"
+              content="Darwinex serves X-Frame-Options: SAMEORIGIN on darwinex.com/darwin/QMO, so browsers block raw iframe embeds outright, and unauthenticated retail visitors from Spain see a CNMV access prompt on that page. The chart above uses Darwinex's official auto-updated PNG widget instead. You can swap widgetImageUrl (or add widgetDarkImageUrl) in src/data/darwin.json at any time, independently of the monthly fund portfolio."
+            />
+          </div>
+        </section>
+
+        <!-- 4-Step Roadmap -->
+        <section id="roadmap" class="scroll-mt-24 border-t border-[var(--border)] pt-12" data-reveal>
+          <div class="mb-8 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 class="ed-h2 text-[var(--fg)]">Systematic roadmap</h2>
+            <span class="ed-micro">research &rarr; live</span>
+          </div>
+
+          <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { step: '01', title: 'Statistical study', desc: 'Hypothesis, exact definitions, and confidence intervals.', active: false },
+              { step: '02', title: 'Realistic backtest', desc: 'Simulation with real spreads, slippage, and out-of-sample splits.', active: false },
+              { step: '03', title: 'Incubation & risk', desc: 'Forward monitoring before scaling systematic exposure.', active: false },
+              { step: '04', title: 'Live DARWIN (QMO)', desc: 'Public Darwinex ticker linked directly and updated via official widget.', active: true },
+            ].map((item) => (
+              <div class:list={['border-t pt-4', item.active ? 'border-[var(--accent)]' : 'border-[var(--border)]']}>
+                <p class="ed-micro flex items-center gap-2">
+                  <span>{item.step}</span>
+                  {item.active && (
+                    <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  )}
+                </p>
+                <p class="mt-2 text-[13.5px] font-medium text-[var(--fg)]">{item.title}</p>
+                <p class="mt-1.5 text-[12.5px] leading-[1.6] text-[var(--fg-muted)]">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- Cross-link to Indexed Monthly Fund Portfolio -->
+        <section class="border-t border-[var(--border)] pt-10" data-reveal>
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <p class="max-w-lg text-[13px] leading-[1.65] text-[var(--fg-muted)]">
+              Looking for the long-term indexed equity fund portfolio (base 100, monthly closes in EUR, zero EUR amounts disclosed)?
+            </p>
+            <a href="/portfolio" data-magnetic data-cursor-label="portfolio" class="btn-secondary">
+              <span>View Portfolio &amp; metrics</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

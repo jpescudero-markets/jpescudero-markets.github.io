@@ -32,10 +32,12 @@ npm run preview  # Production preview
 
 ## Embedding DARWIN QMO
 
-Darwinex serves `X-Frame-Options: SAMEORIGIN` on `darwinex.com/darwin/QMO` (blocking third-party `<iframe>` embeds) and shows a CNMV access prompt to unauthenticated retail visitors from Spain. Two supported upgrade paths are built into `src/data/portfolio.json`:
+The live DARWIN QMO profile lives on its own page (`/darwin`, `src/pages/darwin.astro`), separate from the monthly indexed equity portfolio (`/portfolio`).
 
-1. **Official Darwinex image widget (quickest):** Generate a Chart or Signature widget image from your logged-in Darwinex dashboard and set `darwin.widgetImageUrl` (and optionally `darwin.widgetDarkImageUrl`).
-2. **Darwinex API sync (recommended):** Add a scheduled GitHub Action using OAuth2 secrets to pull QMO quotes/info from `api.darwinex.com` and update `src/data/portfolio.json` so the native Canvas chart renders live QMO performance in both light and dark themes.
+Darwinex serves `X-Frame-Options: SAMEORIGIN` on `darwinex.com/darwin/QMO` (blocking third-party `<iframe>` embeds) and shows a CNMV access prompt to unauthenticated retail visitors from Spain. Two supported upgrade paths are configured via `src/data/darwin.json`:
+
+1. **Official Darwinex image widget (quickest):** Generate a Chart or Signature widget image from your logged-in Darwinex dashboard and set `widgetImageUrl` (and optionally `widgetDarkImageUrl`) in `src/data/darwin.json`.
+2. **Darwinex API sync (recommended):** Add a scheduled GitHub Action using OAuth2 secrets to pull QMO quotes/info from `api.darwinex.com` and render live QMO performance on `/darwin` in both light and dark themes.
 
 ## Adding a New Study
 
