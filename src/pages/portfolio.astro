@@ -4,38 +4,93 @@ import AccordionItem from '@/components/AccordionItem.astro';
 import DarwinCard from '@/components/DarwinCard.astro';
 import PortfolioEquityChart from '@/components/PortfolioEquityChart.astro';
 import { SITE } from '@/config/site';
+import darwinData from '@/data/darwin.json';
 import portfolioData from '@/data/portfolio.json';
-import type { PortfolioSnapshot } from '@/lib/studies/types';
+import {
+  computeMonthlyMetrics,
+  formatExposureLabel,
+  formatProfitFactor,
+  formatSignedPct,
+  slicePortfolioSeries,
+} from '@/lib/portfolio-metrics';
+import type { DarwinProfile, PortfolioPublicSnapshot } from '@/lib/studies/types';
 
-const snapshot = portfolioData as PortfolioSnapshot;
-const { summary, darwin, allocation, positions } = snapshot;
+const snapshot = portfolioData as PortfolioPublicSnapshot;
+const darwin = darwinData as DarwinProfile;
+
+const defaultRange = 'all' as const;
+const initialSlice = slicePortfolioSeries(snapshot.series, defaultRange);
+const ann = snapshot.metrics_reference.annualization_factor;
+const rf = snapshot.metrics_reference.risk_free_rate_pct;
+
+const portMetrics = computeMonthlyMetrics(initialSlice, 'portfolio', ann, rf);
+const benchMetrics = computeMonthlyMetrics(initialSlice, 'benchmark', ann, rf);
+
+const totalPositionWeight = snapshot.positions.reduce((acc, p) => acc + p.weight_pct, 0);
+const updatedDate = (snapshot.updated_at ?? snapshot.generated_at).slice(0, 10);
 
 const metrics = [
-  { label: 'Cumulative return', value: `+${summary.totalReturnPct.toFixed(2)}%` },
-  { label: 'Max drawdown', value: `${summary.maxDrawdownPct.toFixed(2)}%` },
-  { label: 'Annualized Sharpe', value: summary.sharpeRatio.toFixed(2) },
-  { label: 'Annual volatility', value: `${summary.annualVolPct.toFixed(1)}%` },
-  { label: 'Profit factor', value: summary.profitFactor.toFixed(2) },
-  { label: 'Positive days', value: `${summary.winRatePct.toFixed(1)}%` },
+  {
+    key: 'cumulativeReturn',
+    label: 'Cumulative return',
+    value: formatSignedPct(portMetrics.cumulativeReturnPct, 2),
+    bench: `BM ${formatSignedPct(benchMetrics.cumulativeReturnPct, 2)}`,
+  },
+  {
+    key: 'maxDrawdown',
+    label: 'Max drawdown',
+    value: `${portMetrics.maxDrawdownPct.toFixed(2)}%`,
+    bench: `BM ${benchMetrics.maxDrawdownPct.toFixed(2)}%`,
+  },
+  {
+    key: 'sharpe',
+    label: 'Annualized Sharpe',
+    value: portMetrics.sharpeAnnualized !== null ? portMetrics.sharpeAnnualized.toFixed(2) : '—',
+    bench: `BM ${benchMetrics.sharpeAnnualized !== null ? benchMetrics.sharpeAnnualized.toFixed(2) : '—'}`,
+  },
+  {
+    key: 'annualVol',
+    label: 'Annual volatility',
+    value: portMetrics.annualVolatilityPct !== null ? `${portMetrics.annualVolatilityPct.toFixed(2)}%` : '—',
+    bench: `BM ${benchMetrics.annualVolatilityPct !== null ? `${benchMetrics.annualVolatilityPct.toFixed(2)}%` : '—'}`,
+  },
+  {
+    key: 'profitFactor',
+    label: 'Profit factor',
+    value: formatProfitFactor(portMetrics.profitFactor),
+    bench: `BM ${formatProfitFactor(benchMetrics.profitFactor)}`,
+  },
+  {
+    key: 'positiveMonths',
+    label: 'Positive months',
+    value: `${portMetrics.positiveMonthsPct.toFixed(1)}%`,
+    bench: `BM ${benchMetrics.positiveMonthsPct.toFixed(1)}%`,
+  },
+];
+
+const exposureGroups = [
+  { id: 'asset_class', title: 'Asset class', items: snapshot.exposure.asset_class },
+  { id: 'region', title: 'Region', items: snapshot.exposure.region },
+  { id: 'currency', title: 'Currency', items: snapshot.exposure.currency },
 ];
 ---
 
 <BaseLayout
   title={`Portfolio & DARWIN ${darwin.ticker ?? ''} — ${SITE.brandTop} ${SITE.brandBottom}`}
-  description="Live DARWIN QMO link, embed integration architecture, and illustrative systematic portfolio metrics."
+  description="Live DARWIN QMO profile plus indexed monthly equity fund portfolio tracking (base 100, EUR, zero EUR amounts disclosed)."
 >
   <section class="mx-auto w-full max-w-[1440px] px-4 pt-14 sm:px-8 lg:px-14 lg:pt-16">
     <!-- Header -->
     <div class="flex flex-col justify-between gap-6 border-b border-[var(--border)] pb-10 sm:flex-row sm:items-end" data-hero-fade>
       <div>
         <div class="mb-3 inline-flex items-center gap-2 font-mono text-[10.5px] text-[var(--fg-muted)]">
-          <span class="inline-block h-1.5 w-1.5 rounded-full bg-[#c99e63]" aria-hidden="true"></span>
-          <span>Live DARWIN QMO profile &middot; Demo snapshot for the illustrative curve</span>
+          <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+          <span>Live DARWIN QMO profile &middot; Indexed monthly equity portfolio</span>
         </div>
         <h1 class="ed-h1 text-[var(--fg)]">Portfolio &amp; metrics</h1>
       </div>
       <p class="max-w-md text-[13px] leading-[1.68] text-[var(--fg-muted)] sm:text-right">
-        {snapshot.disclaimer}
+        Public base-{snapshot.base.toFixed(0)} monthly TWR index ({snapshot.currency}, {snapshot.fiscal_mode}, {snapshot.inflation_mode}, {snapshot.price_mode}). No EUR amounts or real share counts are published. Separate from DARWIN QMO.
       </p>
     </div>
 
@@ -43,8 +98,12 @@ const metrics = [
     <div class="mt-10 grid gap-10 lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8">
       <!-- Sticky Left Rail -->
       <aside class="lg:sticky lg:top-24 lg:self-start" data-hero-fade>
-        <p class="ed-micro">Updated</p>
-        <p class="mt-1 font-mono text-[12px] text-[var(--fg)]">{snapshot.updatedAt}</p>
+        <p class="ed-micro">Last closed month</p>
+        <p class="mt-1 font-mono text-[12px] text-[var(--fg)]">{snapshot.last_closed_month}</p>
+        <p class="mt-0.5 font-mono text-[10.5px] text-[var(--fg-muted)]">{snapshot.last_closed_date}</p>
+
+        <p class="ed-micro mt-5">Snapshot updated</p>
+        <p class="mt-1 font-mono text-[12px] text-[var(--fg)]">{updatedDate}</p>
 
         <nav aria-label="Portfolio sections" class="mt-8 flex flex-col items-start gap-2.5 border-t border-[var(--border)] pt-5 text-[12.5px] text-[var(--fg-muted)]">
           <a href="#darwin" class="ed-link hover:text-[var(--fg)]">DARWIN QMO</a>
@@ -54,19 +113,19 @@ const metrics = [
         </nav>
 
         <p class="mt-8 border-t border-[var(--border)] pt-5 text-[11.5px] leading-[1.6] text-[var(--fg-muted)]">
-          Current demo source: <code class="font-mono text-[10.5px] text-[var(--fg)]">src/data/portfolio.json</code>. Ready for a scheduled Darwinex API workflow or official widget image.
+          Source: <code class="font-mono text-[10.5px] text-[var(--fg)]">src/data/portfolio.json</code>. Automated monthly closes via GitHub Actions and <code class="font-mono text-[10.5px] text-[var(--fg)]">yfinance</code> (days 3, 5, 7, 10).
         </p>
       </aside>
 
       <div class="space-y-20">
-        <!-- Dedicated Live DARWIN QMO Slot (prominent, above synthetic demo data) -->
+        <!-- Dedicated Live DARWIN QMO Slot -->
         <section id="darwin" class="scroll-mt-24" data-reveal>
           <DarwinCard darwin={darwin} />
 
           <div class="mt-6">
             <AccordionItem
               title="How this DARWIN QMO embed works (and why it is not an iframe)"
-              content="Darwinex serves X-Frame-Options: SAMEORIGIN on darwinex.com/darwin/QMO, so browsers block raw iframe embeds outright, and unauthenticated retail visitors from Spain see a CNMV access prompt on that page. The chart above uses Darwinex's official auto-updated PNG widget instead. You can swap darwin.widgetImageUrl in src/data/portfolio.json to an English (-l-en.png) or dark (-d-en.png) widget URL generated from the English Darwinex dashboard at any time, or replace the demo curve below via a scheduled GitHub Action calling the Darwinex OAuth2 API."
+              content="Darwinex serves X-Frame-Options: SAMEORIGIN on darwinex.com/darwin/QMO, so browsers block raw iframe embeds outright, and unauthenticated retail visitors from Spain see a CNMV access prompt on that page. The chart above uses Darwinex's official auto-updated PNG widget instead, configured separately in src/data/darwin.json so the indexed fund portfolio below stays decoupled from DARWIN QMO."
             />
           </div>
 
@@ -76,7 +135,7 @@ const metrics = [
               { step: '01', title: 'Statistical study', desc: 'Hypothesis, exact definitions, and confidence intervals.', active: false },
               { step: '02', title: 'Realistic backtest', desc: 'Simulation with real spreads, slippage, and out-of-sample splits.', active: false },
               { step: '03', title: 'Incubation & risk', desc: 'Forward monitoring before scaling systematic exposure.', active: false },
-              { step: '04', title: 'Live DARWIN (QMO)', desc: 'Public Darwinex ticker linked directly; API sync slot ready.', active: true },
+              { step: '04', title: 'Live DARWIN (QMO)', desc: 'Public Darwinex ticker linked directly; separate from funds below.', active: true },
             ].map((item) => (
               <div class:list={['border-t pt-4', item.active ? 'border-[var(--accent)]' : 'border-[var(--border)]']}>
                 <p class="ed-micro flex items-center gap-2">
@@ -92,98 +151,124 @@ const metrics = [
           </div>
         </section>
 
-        <!-- Metrics Strip + Interactive Chart (clearly marked as demo) -->
-        <section id="curve" class="scroll-mt-24 border-t border-[var(--border)] pt-12" data-reveal>
+        <!-- Metrics Strip + Interactive Monthly Chart -->
+        <section id="curve" class="scroll-mt-24 border-t border-[var(--border)] pt-12" data-reveal data-portfolio-scope>
           <div class="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-            <h2 class="ed-h2 text-[var(--fg)]">Illustrative portfolio curve</h2>
-            <span class="ed-micro">synthetic demo &middot; not QMO</span>
+            <div>
+              <h2 class="ed-h2 text-[var(--fg)]">Indexed monthly portfolio curve</h2>
+              <p class="mt-1 font-mono text-[11px] text-[var(--fg-muted)]" data-port-window>
+                {portMetrics.startMonth} &rarr; {portMetrics.endMonth} &middot; {portMetrics.months} mo
+              </p>
+            </div>
+            <span class="ed-micro">
+              closed months only &middot; vs {snapshot.benchmark.ticker} &middot; not QMO
+            </span>
           </div>
 
           <dl class="mb-8 grid grid-cols-2 gap-x-6 gap-y-6 border-b border-[var(--border)] pb-8 sm:grid-cols-3 xl:grid-cols-6 tabular-nums">
             {metrics.map((m) => (
               <div>
                 <dt class="ed-micro">{m.label}</dt>
-                <dd class="mt-1.5 text-[20px] font-normal text-[var(--fg)]">{m.value}</dd>
+                <dd class="mt-1.5 text-[20px] font-normal text-[var(--fg)]" data-kpi={m.key}>
+                  {m.value}
+                </dd>
+                <p class="mt-1 font-mono text-[10px] text-[var(--fg-muted)]" data-kpi-bench={m.key}>
+                  {m.bench}
+                </p>
               </div>
             ))}
           </dl>
 
-          <PortfolioEquityChart snapshot={snapshot} />
+          <PortfolioEquityChart snapshot={snapshot} defaultRange={defaultRange} />
+
+          <div class="mt-6 space-y-2">
+            <AccordionItem
+              title="Metric formulas & monthly continuation methodology"
+              content={`All KPIs are recalculated live in the browser for the selected window (1Y = last 12 monthly returns, 3Y = last 36, All = full closed series) using monthly returns r_m = I_m / I_{m-1} - 1 with r_f = ${rf.toFixed(1)}%, sample standard deviation (ddof = 1), annualization factor = ${ann}: annual volatility = std(r_m) * sqrt(12), annualized Sharpe = (mean(r_m) / std(r_m)) * sqrt(12), profit factor = sum(r_m > 0) / abs(sum(r_m < 0)), and max drawdown over monthly closes. Closed months starting 2026-12 are appended automatically via continuation.anchor_date (${snapshot.continuation.anchor_date}) once all funds and the benchmark (${snapshot.benchmark.ticker}, fallback ${snapshot.benchmark.fallback_ticker ?? 'none'}) have confirmed month-end EUR closes within ±2 calendar days.`}
+            />
+          </div>
         </section>
 
-        <!-- Allocation Editorial Hairline Bars -->
+        <!-- Allocation from positions[] -->
         <section id="allocation" class="scroll-mt-24 border-t border-[var(--border)] pt-12" data-reveal>
           <div class="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 class="ed-h2 text-[var(--fg)]">Allocation by sleeve</h2>
-            <span class="ed-micro">synthetic demo</span>
+            <h2 class="ed-h2 text-[var(--fg)]">Allocation</h2>
+            <span class="ed-micro">
+              positions[] &middot; total {totalPositionWeight.toFixed(2)}% &middot; anchor {snapshot.continuation.anchor_date}
+            </span>
           </div>
-          <div class="mt-8 space-y-6">
-            {allocation.map((item) => (
-              <div class="grid gap-2 sm:grid-cols-[240px_minmax(0,1fr)_64px] sm:items-center sm:gap-6">
+
+          <div class="mt-8 space-y-7">
+            {snapshot.positions.map((pos) => (
+              <div class="grid gap-2.5 sm:grid-cols-[minmax(0,320px)_minmax(0,1fr)_72px] sm:items-center sm:gap-6">
                 <div>
-                  <p class="text-[13.5px] text-[var(--fg)]">{item.bucket}</p>
-                  <p class="text-[11.5px] text-[var(--fg-muted)]">{item.note}</p>
+                  <p class="text-[13.5px] leading-snug text-[var(--fg)]">{pos.name}</p>
+                  <p class="mt-1 font-mono text-[10.5px] text-[var(--fg-muted)]">
+                    {pos.isin} &middot; anchor NAV {pos.anchor_nav_date}
+                    {pos.latest_nav_date && pos.latest_nav_date !== pos.anchor_nav_date
+                      ? ` · latest ${pos.latest_nav_date}`
+                      : ''}
+                  </p>
                 </div>
                 <div class="h-1.5 w-full bg-[var(--bg-subtle)]">
                   <div
                     class="h-full bg-[var(--accent)] transition-all duration-700"
-                    style={`width: ${item.weightPct}%;`}
+                    style={`width: ${pos.weight_pct}%;`}
                   ></div>
                 </div>
                 <p class="text-right font-mono text-[12px] text-[var(--fg)] tabular-nums">
-                  {item.weightPct}%
+                  {pos.weight_pct.toFixed(2)}%
                 </p>
               </div>
             ))}
           </div>
+
+          <div class="mt-8 flex flex-wrap items-baseline justify-between gap-3 border-t border-[var(--border)] pt-4 text-[11.5px] text-[var(--fg-muted)]">
+            <span>
+              Benchmark: <strong class="font-medium text-[var(--fg)]">{snapshot.benchmark.name}</strong> ({snapshot.benchmark.ticker} &middot; {snapshot.benchmark.isin})
+            </span>
+            <span class="font-mono text-[10.5px]">
+              weights normalized to 100.00% &middot; no EUR amounts
+            </span>
+          </div>
         </section>
 
-        <!-- Open Positions Minimal Table -->
+        <!-- Exposure from exposure.{asset_class, region, currency} -->
         <section id="positions" class="scroll-mt-24 border-t border-[var(--border)] pt-12" data-reveal>
-          <div class="mb-6 flex items-baseline justify-between gap-4">
-            <h2 class="ed-h2 text-[var(--fg)]">Illustrative exposure</h2>
-            <span class="ed-micro">demo &middot; {snapshot.currency}</span>
+          <div class="mb-8 flex flex-wrap items-baseline justify-between gap-4">
+            <h2 class="ed-h2 text-[var(--fg)]">Exposure</h2>
+            <span class="ed-micro">asset class &middot; region &middot; currency ({snapshot.currency})</span>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[540px] border-collapse text-left text-[13px] tabular-nums">
-              <thead>
-                <tr class="border-b border-[var(--border-strong)] text-[11px] font-medium text-[var(--fg-muted)]">
-                  <th class="py-3 pr-4 font-medium">Asset</th>
-                  <th class="py-3 pr-4 font-medium">Side</th>
-                  <th class="py-3 pr-4 font-medium">Weight</th>
-                  <th class="py-3 pr-4 font-medium">Entry</th>
-                  <th class="py-3 pr-4 font-medium">Current</th>
-                  <th class="py-3 pr-4 font-medium">Result</th>
-                  <th class="py-3 font-medium">Horizon</th>
-                </tr>
-              </thead>
-              <tbody>
-                {positions.map((pos) => (
-                  <tr class="border-b border-[var(--border)] transition-colors hover:bg-[var(--bg-elevated)]">
-                    <td class="py-3.5 pr-4 font-mono text-[12px] text-[var(--fg)]">{pos.symbol}</td>
-                    <td class="py-3.5 pr-4 text-[var(--fg-secondary)]">{pos.side}</td>
-                    <td class="py-3.5 pr-4 font-mono text-[12px] text-[var(--fg-secondary)]">{pos.weightPct.toFixed(1)}%</td>
-                    <td class="py-3.5 pr-4 font-mono text-[12px] text-[var(--fg-muted)]">{pos.entry}</td>
-                    <td class="py-3.5 pr-4 font-mono text-[12px] text-[var(--fg-muted)]">{pos.current}</td>
-                    <td
-                      class:list={[
-                        'py-3.5 pr-4 font-mono text-[12px]',
-                        pos.pnlPct > 0
-                          ? 'text-[var(--candle-bull)]'
-                          : pos.pnlPct < 0
-                            ? 'text-[var(--candle-bear)]'
-                            : 'text-[var(--fg-muted)]',
-                      ]}
-                    >
-                      {pos.pnlPct > 0 ? '+' : ''}{pos.pnlPct.toFixed(2)}%
-                    </td>
-                    <td class="py-3.5 text-[12px] text-[var(--fg-muted)]">{pos.horizon}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div class="grid gap-10 md:grid-cols-3">
+            {exposureGroups.map((group) => (
+              <div class="border-t border-[var(--border-strong)] pt-4">
+                <p class="ed-micro mb-5">{group.title}</p>
+                <div class="space-y-4">
+                  {group.items.map((item) => (
+                    <div class="space-y-1.5">
+                      <div class="flex items-baseline justify-between gap-3 text-[13px]">
+                        <span class="text-[var(--fg)]">{formatExposureLabel(item.label)}</span>
+                        <span class="font-mono text-[11.5px] text-[var(--fg-secondary)] tabular-nums">
+                          {item.weight_pct.toFixed(2)}%
+                        </span>
+                      </div>
+                      <div class="h-1.5 w-full bg-[var(--bg-subtle)]">
+                        <div
+                          class="h-full bg-[var(--accent)] transition-all duration-700"
+                          style={`width: ${item.weight_pct}%;`}
+                        ></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
+
+          <p class="mt-8 border-t border-[var(--border)] pt-4 text-[11.5px] leading-[1.6] text-[var(--fg-muted)]">
+            Excludes ESOP, cash reserves, and mortgage liabilities. Asset class and region breakdowns are derived from fund mandates; virtual units are normalized strictly to the continuation anchor on {snapshot.continuation.anchor_date}.
+          </p>
         </section>
       </div>
     </div>

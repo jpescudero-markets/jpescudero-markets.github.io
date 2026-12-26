@@ -26,7 +26,9 @@ npm run preview  # Production preview
 
 > **Transparency note:** `src/data/studies/streak-reversal-1m.json` (`schemaVersion: "2.0.0"`, `"sourceMode": "backtesting-engine"`) contains verified empirical data (2018–2026, 9.07M 1m candles across EUR/USD, S&P 500, and XAU/USD with observed minute-by-minute bid-ask spreads and Darwinex costs).
 >
-> `src/data/portfolio.json` links directly to the live **DARWIN QMO** profile (`https://www.darwinex.com/darwin/QMO`), while the illustrative equity curve remains marked `"sourceMode": "synthetic-demo"` until connected to a scheduled Darwinex API sync or official widget image.
+> `src/data/portfolio.json` stores the public base-100 monthly indexed equity portfolio (gross, nominal, close, EUR — zero EUR amounts or real share counts), updated idempotently by `.github/workflows/update-portfolio.yml` (`scripts/update_portfolio.py` via `yfinance` on days 3, 5, 7, and 10 of each month, starting with `2026-12`).
+>
+> `src/data/darwin.json` keeps the separate **DARWIN QMO** profile and official widget image configuration (`https://www.darwinex.com/darwin/QMO`).
 
 ## Embedding DARWIN QMO
 

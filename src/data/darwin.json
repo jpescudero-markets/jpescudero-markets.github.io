@@ -1,0 +1,12 @@
+{
+  "status": "active",
+  "ticker": "QMO",
+  "targetDScore": "View on Darwinex",
+  "trackRecordMonths": null,
+  "url": "https://www.darwinex.com/darwin/QMO",
+  "widgetImageUrl": "https://prodx-widgets.s3-eu-west-1.amazonaws.com/QMO.5.15-widgets-darwin-chart-darwin-1y-bg-transparent-l-es.png",
+  "widgetDarkImageUrl": null,
+  "widgetHref": "https://www.darwinex.com/invest/QMO?utm_source=WidgetDarwin&utm_medium=Referral&utm_campaign=WidgetChart&utm_content=jorgeperez93",
+  "note": "Public Darwinex profile for DARWIN QMO. Because Darwinex blocks third-party iframes (X-Frame-Options: SAMEORIGIN), the live 1-year chart below uses Darwinex's official auto-updated image widget.",
+  "regionalNote": "Note: unauthenticated retail visitors browsing from Spain may see Darwinex’s CNMV regulatory access prompt. Sign in to Darwinex or visit from outside Spain to inspect full QMO analytics."
+}

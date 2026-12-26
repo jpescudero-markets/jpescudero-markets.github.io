@@ -1,65 +1,80 @@
 ---
-import type { PortfolioSnapshot } from '@/lib/studies/types';
+import type { PortfolioPublicSnapshot } from '@/lib/studies/types';
+import type { PortfolioRange } from '@/lib/portfolio-metrics';
 
 interface Props {
-  snapshot: PortfolioSnapshot;
+  snapshot: PortfolioPublicSnapshot;
+  defaultRange?: PortfolioRange;
 }
 
-const { snapshot } = Astro.props;
+const { snapshot, defaultRange = 'all' } = Astro.props;
+
+const ranges: Array<{ key: PortfolioRange; label: string }> = [
+  { key: '1y', label: '1Y' },
+  { key: '3y', label: '3Y' },
+  { key: 'all', label: 'All' },
+];
+
+const payload = {
+  series: snapshot.series,
+  benchmarkTicker: snapshot.benchmark.ticker,
+  annualizationFactor: snapshot.metrics_reference.annualization_factor,
+  riskFreeRatePct: snapshot.metrics_reference.risk_free_rate_pct,
+  defaultRange,
+};
 ---
 
-<div class="border border-[var(--border)] bg-[var(--bg-elevated)]">
+<div class="border border-[var(--border)] bg-[var(--bg-elevated)]" data-portfolio-chart>
   <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3.5">
-    <div class="flex items-center gap-4 text-[12.5px]">
-      <span class="font-medium text-[var(--fg)]">Equity curve (base 100)</span>
+    <div class="flex flex-wrap items-center gap-4 text-[12.5px]">
+      <span class="font-medium text-[var(--fg)]">Monthly closes (base 100)</span>
       <span class="hidden items-center gap-1.5 text-[11.5px] text-[var(--fg-muted)] sm:inline-flex">
         <span class="inline-block h-[2px] w-3 bg-[var(--accent)]"></span>
         <span>Portfolio</span>
       </span>
       <span class="hidden items-center gap-1.5 text-[11.5px] text-[var(--fg-muted)] sm:inline-flex">
         <span class="inline-block h-[1px] w-3 border-t border-dashed border-[var(--fg-muted)]"></span>
-        <span>Benchmark</span>
+        <span>{snapshot.benchmark.ticker}</span>
       </span>
     </div>
 
     <div class="flex items-center gap-1" role="group" aria-label="Time range">
-      {[
-        { label: '1M', count: 22 },
-        { label: '3M', count: 63 },
-        { label: '6M', count: 126 },
-        { label: '1Y', count: 252 },
-      ].map((r, i) => (
-        <button
-          type="button"
-          data-port-range={r.count}
-          data-cursor-label="range"
-          class:list={[
-            'px-2.5 py-1 font-mono text-[10.5px] transition-colors cursor-pointer border',
-            i === 3
-              ? 'border-[var(--border-strong)] bg-[var(--fg)] text-[var(--bg)]'
-              : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]',
-          ]}
-        >
-          {r.label}
-        </button>
-      ))}
+      {ranges.map((r) => {
+        const active = r.key === defaultRange;
+        return (
+          <button
+            type="button"
+            data-port-range={r.key}
+            data-cursor-label="range"
+            aria-pressed={active ? 'true' : 'false'}
+            class:list={[
+              'px-2.5 py-1 font-mono text-[10.5px] transition-colors cursor-pointer border',
+              active
+                ? 'border-[var(--border-strong)] bg-[var(--fg)] text-[var(--bg)]'
+                : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]',
+            ]}
+          >
+            {r.label}
+          </button>
+        );
+      })}
     </div>
   </div>
 
   <div class="relative h-[340px] w-full sm:h-[380px]">
     <canvas
-      id="portfolio-equity-canvas"
-      aria-label="Illustrative portfolio equity curve and historical drawdown"
+      data-portfolio-canvas
+      aria-label={`Monthly indexed portfolio equity curve versus ${snapshot.benchmark.ticker} and drawdown`}
       class="block h-full w-full"
     ></canvas>
     <div
-      id="portfolio-tooltip"
+      data-portfolio-tooltip
       class="pointer-events-none absolute top-4 left-4 hidden border border-[var(--border-strong)] bg-[var(--bg-elevated)]/95 px-3 py-2 font-mono text-[10.5px] leading-snug text-[var(--fg)] backdrop-blur-xs"
     ></div>
   </div>
-</div>
 
-<script id="portfolio-curve-data" type="application/json" set:html={JSON.stringify(snapshot.equityCurve)} />
+  <script data-portfolio-curve-data type="application/json" set:html={JSON.stringify(payload)} />
+</div>
 
 <script>
   import '@/scripts/portfolio-chart';

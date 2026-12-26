@@ -201,53 +201,107 @@ export interface LiveAlphaVerdict {
   activeYears: number;
 }
 
-export interface PortfolioSnapshot {
-  schemaVersion: string;
-  sourceMode: 'synthetic-demo' | 'live-feed';
-  updatedAt: string;
+export interface DarwinProfile {
+  status: 'in-preparation' | 'incubation' | 'active';
+  ticker: string | null;
+  targetDScore: string;
+  trackRecordMonths: number | null;
+  url: string | null;
+  widgetImageUrl?: string | null;
+  widgetDarkImageUrl?: string | null;
+  widgetHref?: string | null;
+  note: string;
+  regionalNote?: string;
+}
+
+export interface PortfolioSeriesPoint {
+  month: string;
+  date: string;
+  portfolio: number;
+  benchmark: number;
+}
+
+export interface PortfolioPosition {
+  name: string;
+  isin: string;
+  ticker_yahoo: string;
+  provider: string | null;
+  asset_class: string;
+  region: string;
   currency: string;
-  disclaimer: string;
-  summary: {
-    totalReturnPct: number;
-    ytdReturnPct: number;
-    maxDrawdownPct: number;
-    sharpeRatio: number;
-    annualVolPct: number;
-    profitFactor: number;
-    winRatePct: number;
-    totalTrades: number;
+  virtual_units: number;
+  anchor_nav: number;
+  anchor_nav_date: string;
+  weight_pct: number;
+  latest_nav?: number;
+  latest_nav_date?: string;
+}
+
+export interface PortfolioExposureItem {
+  label: string;
+  weight_pct: number;
+}
+
+export interface PortfolioReferenceMetrics {
+  months: number;
+  start_date: string;
+  end_date: string;
+  cumulative_return_pct: number;
+  max_drawdown_pct: number;
+  annual_volatility_pct: number;
+  sharpe_annualized: number;
+  profit_factor: number | null;
+  positive_months_pct: number;
+}
+
+export interface PortfolioWindowReference {
+  portfolio: PortfolioReferenceMetrics;
+  benchmark: PortfolioReferenceMetrics;
+}
+
+export interface PortfolioPublicSnapshot {
+  schema_version: string;
+  source: string;
+  view: string;
+  fiscal_mode: string;
+  inflation_mode: string;
+  price_mode: string;
+  frequency: 'monthly';
+  series_status: string;
+  currency: string;
+  base: number;
+  generated_at: string;
+  updated_at?: string;
+  last_closed_month: string;
+  last_closed_date: string;
+  benchmark: {
+    ticker: string;
+    fallback_ticker?: string | null;
+    isin: string;
+    name: string;
   };
-  darwin: {
-    status: 'in-preparation' | 'incubation' | 'active';
-    ticker: string | null;
-    targetDScore: string;
-    trackRecordMonths: number | null;
-    url: string | null;
-    widgetImageUrl?: string | null;
-    widgetDarkImageUrl?: string | null;
-    widgetHref?: string | null;
-    note: string;
-    regionalNote?: string;
+  continuation: {
+    anchor_date: string;
+    portfolio_index: number;
+    benchmark_index: number;
+    benchmark_anchor_date: string;
+    benchmark_anchor_close: number;
+    benchmark_virtual_units: number;
+    formula: string;
   };
-  equityCurve: Array<{
-    date: string;
-    equity: number;
-    drawdownPct: number;
-    benchmark: number;
-  }>;
-  allocation: Array<{
-    bucket: string;
-    weightPct: number;
-    strategyCount: number;
-    note: string;
-  }>;
-  positions: Array<{
-    symbol: string;
-    side: 'Long' | 'Short' | 'Cash';
-    weightPct: number;
-    entry: string;
-    current: string;
-    pnlPct: number;
-    horizon: string;
-  }>;
+  positions: PortfolioPosition[];
+  exposure: {
+    asset_class: PortfolioExposureItem[];
+    region: PortfolioExposureItem[];
+    currency: PortfolioExposureItem[];
+  };
+  metrics_reference: {
+    risk_free_rate_pct: number;
+    annualization_factor: number;
+    all: PortfolioWindowReference;
+    '3y': PortfolioWindowReference;
+    '1y': PortfolioWindowReference;
+  };
+  notes: string[];
+  series: PortfolioSeriesPoint[];
 }

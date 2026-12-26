@@ -1,55 +1,118 @@
-interface EquityPoint {
-  date: string;
-  equity: number;
-  drawdownPct: number;
-  benchmark: number;
+import {
+  buildRebasedCurve,
+  computeMonthlyMetrics,
+  formatProfitFactor,
+  formatSignedPct,
+  slicePortfolioSeries,
+  type PortfolioRange,
+} from '@/lib/portfolio-metrics';
+import type { PortfolioSeriesPoint } from '@/lib/studies/types';
+
+interface ChartPayload {
+  series: PortfolioSeriesPoint[];
+  benchmarkTicker: string;
+  annualizationFactor: number;
+  riskFreeRatePct: number;
+  defaultRange: PortfolioRange;
 }
 
-let portCleanup: (() => void) | null = null;
+const RANGE_LABELS: Record<PortfolioRange, string> = {
+  '1y': '1Y',
+  '3y': '3Y',
+  all: 'All',
+};
 
-function initPortfolioChart() {
-  if (portCleanup) {
-    portCleanup();
-    portCleanup = null;
-  }
+let portCleanups: Array<() => void> = [];
 
-  const canvas = document.getElementById('portfolio-equity-canvas') as HTMLCanvasElement | null;
-  const dataEl = document.getElementById('portfolio-curve-data');
-  const tooltip = document.getElementById('portfolio-tooltip');
-  if (!canvas || !dataEl) return;
+function normalizeZero(val: number, threshold = 0.005): number {
+  return Math.abs(val) < threshold ? 0 : val;
+}
 
+function initSingleChart(chartRoot: HTMLElement): () => void {
+  const canvas = chartRoot.querySelector<HTMLCanvasElement>('[data-portfolio-canvas]');
+  const dataEl = chartRoot.querySelector<HTMLScriptElement>('[data-portfolio-curve-data]');
+  const tooltip = chartRoot.querySelector<HTMLElement>('[data-portfolio-tooltip]');
+  const scope = chartRoot.closest<HTMLElement>('[data-portfolio-scope]') ?? chartRoot;
+
+  if (!canvas || !dataEl) return () => {};
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return () => {};
 
-  let fullSeries: EquityPoint[] = [];
+  let payload: ChartPayload;
   try {
-    fullSeries = JSON.parse(dataEl.textContent || '[]');
+    payload = JSON.parse(dataEl.textContent || '{}');
   } catch {
-    return;
+    return () => {};
   }
-  if (!fullSeries.length) return;
 
-  let rangeCount = 252;
+  const fullSeries = Array.isArray(payload.series) ? payload.series : [];
+  if (!fullSeries.length) return () => {};
+
+  const benchmarkTicker = payload.benchmarkTicker || 'Benchmark';
+  const annualizationFactor = payload.annualizationFactor || 12;
+  const riskFreeRatePct = payload.riskFreeRatePct ?? 0;
+
+  let activeRange: PortfolioRange =
+    payload.defaultRange === '1y' || payload.defaultRange === '3y' || payload.defaultRange === 'all'
+      ? payload.defaultRange
+      : 'all';
   let hoverIdx: number | null = null;
   let width = 0;
   let height = 0;
 
-  const rangeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-port-range]'));
+  const rangeBtns = Array.from(chartRoot.querySelectorAll<HTMLButtonElement>('[data-port-range]'));
 
-  const getSlice = () => {
-    const raw = fullSeries.slice(-rangeCount);
-    if (!raw.length) return raw;
-    const baseEq = raw[0].equity;
-    const baseBm = raw[0].benchmark;
-    return raw.map((p) => ({
-      ...p,
-      equity: (p.equity / baseEq) * 100,
-      benchmark: (p.benchmark / baseBm) * 100,
-    }));
+  const updateKpis = () => {
+    const rawSlice = slicePortfolioSeries(fullSeries, activeRange);
+    const port = computeMonthlyMetrics(rawSlice, 'portfolio', annualizationFactor, riskFreeRatePct);
+    const bench = computeMonthlyMetrics(rawSlice, 'benchmark', annualizationFactor, riskFreeRatePct);
+
+    const setText = (selector: string, value: string) => {
+      scope.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+        el.textContent = value;
+      });
+    };
+
+    const ddVal = normalizeZero(port.maxDrawdownPct);
+    const bmDdVal = normalizeZero(bench.maxDrawdownPct);
+
+    setText('[data-kpi="cumulativeReturn"]', formatSignedPct(port.cumulativeReturnPct, 2));
+    setText('[data-kpi="maxDrawdown"]', `${ddVal.toFixed(2)}%`);
+    setText(
+      '[data-kpi="sharpe"]',
+      port.sharpeAnnualized !== null ? port.sharpeAnnualized.toFixed(2) : '—'
+    );
+    setText(
+      '[data-kpi="annualVol"]',
+      port.annualVolatilityPct !== null ? `${port.annualVolatilityPct.toFixed(2)}%` : '—'
+    );
+    setText('[data-kpi="profitFactor"]', formatProfitFactor(port.profitFactor));
+    setText('[data-kpi="positiveMonths"]', `${port.positiveMonthsPct.toFixed(1)}%`);
+
+    setText('[data-kpi-bench="cumulativeReturn"]', `BM ${formatSignedPct(bench.cumulativeReturnPct, 2)}`);
+    setText('[data-kpi-bench="maxDrawdown"]', `BM ${bmDdVal.toFixed(2)}%`);
+    setText(
+      '[data-kpi-bench="sharpe"]',
+      `BM ${bench.sharpeAnnualized !== null ? bench.sharpeAnnualized.toFixed(2) : '—'}`
+    );
+    setText(
+      '[data-kpi-bench="annualVol"]',
+      `BM ${bench.annualVolatilityPct !== null ? `${bench.annualVolatilityPct.toFixed(2)}%` : '—'}`
+    );
+    setText('[data-kpi-bench="profitFactor"]', `BM ${formatProfitFactor(bench.profitFactor)}`);
+    setText('[data-kpi-bench="positiveMonths"]', `BM ${bench.positiveMonthsPct.toFixed(1)}%`);
+
+    setText(
+      '[data-port-window]',
+      `${port.startMonth} → ${port.endMonth} · ${port.months} mo`
+    );
+    setText('[data-port-range-label]', RANGE_LABELS[activeRange]);
   };
 
+  const getPoints = () => buildRebasedCurve(slicePortfolioSeries(fullSeries, activeRange));
+
   const draw = () => {
-    const pts = getSlice();
+    const pts = getPoints();
     if (!pts.length || width <= 0 || height <= 0) return;
 
     const isDark = document.documentElement.classList.contains('dark');
@@ -62,7 +125,7 @@ function initPortfolioChart() {
 
     ctx.clearRect(0, 0, width, height);
 
-    const padL = 48;
+    const padL = 50;
     const padR = 24;
     const padT = 26;
     const eqBottom = height * 0.72;
@@ -70,8 +133,11 @@ function initPortfolioChart() {
     const ddBottom = height - 30;
     const plotW = width - padL - padR;
 
-    const minVal = Math.min(...pts.map((p) => Math.min(p.equity, p.benchmark)));
-    const maxVal = Math.max(...pts.map((p) => Math.max(p.equity, p.benchmark)));
+    const rawMin = Math.min(...pts.map((p) => Math.min(p.portfolio, p.benchmark)));
+    const rawMax = Math.max(...pts.map((p) => Math.max(p.portfolio, p.benchmark)));
+    const padY = Math.max(0.8, (rawMax - rawMin) * 0.08);
+    const minVal = rawMin - padY;
+    const maxVal = rawMax + padY;
     const span = Math.max(1, maxVal - minVal);
     const xFor = (i: number) => padL + (i / Math.max(1, pts.length - 1)) * plotW;
     const yEq = (v: number) => eqBottom - ((v - minVal) / span) * (eqBottom - padT);
@@ -95,7 +161,7 @@ function initPortfolioChart() {
 
     // Benchmark dashed line
     ctx.strokeStyle = muted;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.15;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     pts.forEach((p, i) => {
@@ -105,15 +171,23 @@ function initPortfolioChart() {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Equity line
+    // Portfolio line
     ctx.strokeStyle = accent;
     ctx.lineWidth = 2;
     ctx.beginPath();
     pts.forEach((p, i) => {
-      if (i === 0) ctx.moveTo(xFor(i), yEq(p.equity));
-      else ctx.lineTo(xFor(i), yEq(p.equity));
+      if (i === 0) ctx.moveTo(xFor(i), yEq(p.portfolio));
+      else ctx.lineTo(xFor(i), yEq(p.portfolio));
     });
     ctx.stroke();
+
+    // Subtle monthly close markers on 1Y (few enough points to stay crisp)
+    if (pts.length <= 16) {
+      ctx.fillStyle = accent;
+      pts.forEach((p, i) => {
+        ctx.fillRect(xFor(i) - 2, yEq(p.portfolio) - 2, 4, 4);
+      });
+    }
 
     // Drawdown sub-panel
     const minDd = Math.min(-1, ...pts.map((p) => p.drawdownPct));
@@ -143,12 +217,17 @@ function initPortfolioChart() {
     ctx.textAlign = 'right';
     ctx.fillText(`${minDd.toFixed(1)}%`, padL - 8, ddBottom);
 
-    // Date ticks
+    // Month ticks
     ctx.fillStyle = muted;
     ctx.textAlign = 'left';
-    ctx.fillText(pts[0].date, padL, height - 10);
+    ctx.fillText(pts[0].month, padL, height - 10);
+    if (pts.length >= 6 && width >= 460) {
+      const midIdx = Math.floor((pts.length - 1) / 2);
+      ctx.textAlign = 'center';
+      ctx.fillText(pts[midIdx].month, xFor(midIdx), height - 10);
+    }
     ctx.textAlign = 'right';
-    ctx.fillText(pts[pts.length - 1].date, width - padR, height - 10);
+    ctx.fillText(pts[pts.length - 1].month, width - padR, height - 10);
 
     // Hover crosshair
     if (hoverIdx !== null && pts[hoverIdx]) {
@@ -163,8 +242,10 @@ function initPortfolioChart() {
       ctx.stroke();
       ctx.globalAlpha = 1;
 
+      ctx.fillStyle = muted;
+      ctx.fillRect(hx - 2.5, yEq(p.benchmark) - 2.5, 5, 5);
       ctx.fillStyle = accent;
-      ctx.fillRect(hx - 3, yEq(p.equity) - 3, 6, 6);
+      ctx.fillRect(hx - 3, yEq(p.portfolio) - 3, 6, 6);
     }
   };
 
@@ -180,9 +261,9 @@ function initPortfolioChart() {
   };
 
   const onMove = (e: PointerEvent) => {
-    const pts = getSlice();
+    const pts = getPoints();
     const rect = canvas.getBoundingClientRect();
-    const padL = 48;
+    const padL = 50;
     const padR = 24;
     const mx = e.clientX - rect.left;
     const ratio = (mx - padL) / Math.max(1, width - padL - padR);
@@ -190,8 +271,17 @@ function initPortfolioChart() {
       hoverIdx = Math.round(ratio * (pts.length - 1));
       const p = pts[hoverIdx];
       if (tooltip && p) {
+        const momPort =
+          p.portfolioMomPct !== null ? ` (${formatSignedPct(p.portfolioMomPct, 2)})` : '';
+        const momBench =
+          p.benchmarkMomPct !== null ? ` (${formatSignedPct(p.benchmarkMomPct, 2)})` : '';
+        const dd = normalizeZero(p.drawdownPct);
         tooltip.classList.remove('hidden');
-        tooltip.innerHTML = `<strong>${p.date}</strong><br/>Portfolio: ${p.equity.toFixed(2)}<br/>Bench.: ${p.benchmark.toFixed(2)}<br/>DD: ${p.drawdownPct.toFixed(2)}%`;
+        tooltip.innerHTML =
+          `<strong>${p.month}</strong> <span style="opacity:.65">${p.date}</span>` +
+          `<br/>Portfolio: ${p.portfolio.toFixed(2)}${momPort}` +
+          `<br/>${benchmarkTicker}: ${p.benchmark.toFixed(2)}${momBench}` +
+          `<br/>DD: ${dd.toFixed(2)}%`;
       }
       draw();
     }
@@ -215,31 +305,50 @@ function initPortfolioChart() {
 
   rangeBtns.forEach((btn) => {
     const fn = () => {
-      rangeCount = Number(btn.dataset.portRange) || 252;
+      const next = btn.dataset.portRange as PortfolioRange | undefined;
+      if (next !== '1y' && next !== '3y' && next !== 'all') return;
+      activeRange = next;
+      hoverIdx = null;
+      tooltip?.classList.add('hidden');
       rangeBtns.forEach((b) => {
         const active = b === btn;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
         b.classList.toggle('border-[var(--border-strong)]', active);
         b.classList.toggle('bg-[var(--fg)]', active);
         b.classList.toggle('text-[var(--bg)]', active);
         b.classList.toggle('border-transparent', !active);
         b.classList.toggle('text-[var(--fg-muted)]', !active);
       });
+      updateKpis();
       draw();
     };
     btn.addEventListener('click', fn);
     cleanups.push(() => btn.removeEventListener('click', fn));
   });
 
-  // Redraw when user toggles dark/light mode
   const themeObserver = new MutationObserver(() => draw());
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class'],
+  });
   cleanups.push(() => themeObserver.disconnect());
 
+  updateKpis();
   resize();
 
-  portCleanup = () => {
+  return () => {
     cleanups.forEach((fn) => fn());
   };
 }
 
-document.addEventListener('astro:page-load', initPortfolioChart);
+function initPortfolioCharts() {
+  portCleanups.forEach((fn) => fn());
+  portCleanups = [];
+
+  const roots = Array.from(document.querySelectorAll<HTMLElement>('[data-portfolio-chart]'));
+  roots.forEach((root) => {
+    portCleanups.push(initSingleChart(root));
+  });
+}
+
+document.addEventListener('astro:page-load', initPortfolioCharts);

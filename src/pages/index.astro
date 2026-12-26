@@ -4,15 +4,28 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import StudyCard from '@/components/StudyCard.astro';
 import PortfolioEquityChart from '@/components/PortfolioEquityChart.astro';
 import { SITE } from '@/config/site';
+import darwinData from '@/data/darwin.json';
 import portfolioData from '@/data/portfolio.json';
-import type { PortfolioSnapshot } from '@/lib/studies/types';
+import {
+  computeMonthlyMetrics,
+  formatSignedPct,
+  slicePortfolioSeries,
+} from '@/lib/portfolio-metrics';
+import type { DarwinProfile, PortfolioPublicSnapshot } from '@/lib/studies/types';
 
 const allStudies = (await getCollection('studies')).sort((a, b) =>
   a.data.index.localeCompare(b.data.index)
 );
 const featuredStudies = allStudies.filter((s) => s.data.featured).slice(0, 3);
 const flagship = allStudies.find((s) => s.data.hasInteractiveLab) ?? allStudies[0];
-const snapshot = portfolioData as PortfolioSnapshot;
+const snapshot = portfolioData as PortfolioPublicSnapshot;
+const darwin = darwinData as DarwinProfile;
+const portAll = computeMonthlyMetrics(
+  slicePortfolioSeries(snapshot.series, 'all'),
+  'portfolio',
+  snapshot.metrics_reference.annualization_factor,
+  snapshot.metrics_reference.risk_free_rate_pct
+);
 ---
 
 <BaseLayout title={SITE.title} description={SITE.shortBio}>
@@ -133,15 +146,15 @@ const snapshot = portfolioData as PortfolioSnapshot;
       </p>
     </div>
 
-    <div class="border-t border-[var(--border)] pt-10" data-reveal>
+    <div class="border-t border-[var(--border)] pt-10" data-reveal data-portfolio-scope>
       <div class="grid gap-10 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,0.85fr)] xl:items-start">
-        <PortfolioEquityChart snapshot={snapshot} />
+        <PortfolioEquityChart snapshot={snapshot} defaultRange="all" />
 
         <div class="flex flex-col justify-between gap-8">
           <div class="space-y-4">
             <div class="inline-flex items-center gap-2 font-mono text-[10.5px] text-[var(--fg-muted)]">
-              <span class="inline-block h-1.5 w-1.5 rounded-full bg-[#c99e63]" aria-hidden="true"></span>
-              <span>Simulated demo curve &middot; Not linked to QMO returns yet</span>
+              <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+              <span>Indexed monthly portfolio ({snapshot.last_closed_month}) &middot; No EUR amounts</span>
             </div>
 
             <h3 class="ed-h1 text-[var(--fg)]">
@@ -149,27 +162,27 @@ const snapshot = portfolioData as PortfolioSnapshot;
             </h3>
 
             <p class="text-[13.5px] leading-[1.7] text-[var(--fg-secondary)]">
-              The chart on the left displays synthetic demo data to preview the layout. Live tracking is available directly on Darwinex under ticker <strong>QMO</strong>, and this module is prepared to sync real returns automatically via the Darwinex API or an official widget image.
+              The chart on the left tracks a public base-{snapshot.base.toFixed(0)} monthly TWR index of equity funds in {snapshot.currency} versus <strong>{snapshot.benchmark.ticker}</strong> (closed months only, zero EUR amounts or real share counts), updated automatically each month. Live derivatives tracking is linked separately on Darwinex under ticker <strong>{darwin.ticker ?? 'QMO'}</strong>.
             </p>
           </div>
 
           <dl class="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[var(--border)] pt-6 tabular-nums">
             <div>
-              <dt class="ed-micro">Demo return</dt>
-              <dd class="mt-1 text-[20px] font-normal text-[var(--fg)]">
-                +{snapshot.summary.totalReturnPct.toFixed(1)}%
+              <dt class="ed-micro">Return (<span data-port-range-label>All</span>)</dt>
+              <dd class="mt-1 text-[20px] font-normal text-[var(--fg)]" data-kpi="cumulativeReturn">
+                {formatSignedPct(portAll.cumulativeReturnPct, 2)}
               </dd>
             </div>
             <div>
               <dt class="ed-micro">Max drawdown</dt>
-              <dd class="mt-1 text-[20px] font-normal text-[var(--fg)]">
-                {snapshot.summary.maxDrawdownPct.toFixed(1)}%
+              <dd class="mt-1 text-[20px] font-normal text-[var(--fg)]" data-kpi="maxDrawdown">
+                {portAll.maxDrawdownPct.toFixed(2)}%
               </dd>
             </div>
             <div>
-              <dt class="ed-micro">Sharpe (sim.)</dt>
-              <dd class="mt-1 text-[20px] font-normal text-[var(--fg)]">
-                {snapshot.summary.sharpeRatio.toFixed(2)}
+              <dt class="ed-micro">Sharpe (ann.)</dt>
+              <dd class="mt-1 text-[20px] font-normal text-[var(--fg)]" data-kpi="sharpe">
+                {portAll.sharpeAnnualized !== null ? portAll.sharpeAnnualized.toFixed(2) : '—'}
               </dd>
             </div>
             <div>
@@ -183,7 +196,7 @@ const snapshot = portfolioData as PortfolioSnapshot;
                   class="ed-link inline-flex items-center gap-1.5 font-mono text-[14px] hover:text-[var(--accent)]"
                 >
                   <span class="inline-block h-1.5 w-1.5 rounded-full bg-[#7fa885]" aria-hidden="true"></span>
-                  <span>{snapshot.darwin.ticker ?? 'QMO'} &#8599;</span>
+                  <span>{darwin.ticker ?? 'QMO'} &#8599;</span>
                 </a>
               </dd>
             </div>
