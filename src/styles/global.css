@@ -651,19 +651,25 @@ html.dark {
   font-variant-numeric: tabular-nums;
 }
 
+.prose > :not(table):not(.katex-display):not(pre) {
+  max-width: 44rem;
+}
+
 .prose th {
-  white-space: nowrap;
-  padding: 0.7rem 0.9rem;
+  white-space: normal;
+  line-height: 1.35;
+  padding: 0.7rem 0.75rem;
   text-align: left;
   font-weight: 500;
   font-size: 0.75rem;
   color: var(--fg);
   border-bottom: 1px solid var(--border-strong);
+  vertical-align: bottom;
 }
 
 .prose td {
   border-bottom: 1px solid var(--border);
-  padding: 0.65rem 0.9rem;
+  padding: 0.65rem 0.75rem;
   vertical-align: top;
 }
 

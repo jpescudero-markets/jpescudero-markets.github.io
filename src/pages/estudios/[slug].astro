@@ -6,7 +6,12 @@ import StatusIndicator from '@/components/StatusIndicator.astro';
 import StreakReversionLab from '@/components/StreakReversionLab.astro';
 import StudyCard from '@/components/StudyCard.astro';
 import { SITE } from '@/config/site';
-import streakDemoData from '@/data/studies/streak-reversal-1m.json';
+import streakVerifiedData from '@/data/studies/streak-reversal-1m.json';
+import {
+  evaluateLiveAlphaVerdict,
+  formatBps,
+  formatUnsignedBps,
+} from '@/lib/studies/streak-model';
 import type { StreakReversionDataset } from '@/lib/studies/types';
 
 export async function getStaticPaths() {
@@ -23,7 +28,7 @@ const { Content } = await render(study);
 
 const isStreakLab = data.hasInteractiveLab && data.labId === 'streak-reversal-1m';
 const streakDataset: StreakReversionDataset | null = isStreakLab
-  ? (streakDemoData as StreakReversionDataset)
+  ? (streakVerifiedData as unknown as StreakReversionDataset)
   : null;
 
 const relatedStudies = allStudies
@@ -41,12 +46,20 @@ const formattedDate = data.date.toLocaleDateString('es-ES', {
 });
 
 const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-grain`;
+const defaultAsset = streakDataset?.assets[0] ?? null;
+const defaultYears = defaultAsset?.years ?? [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+const defaultHorizons = defaultAsset?.horizons ?? [1, 3, 5, 15, 30];
+const defaultVols = defaultAsset?.volatilityRegimes ?? [];
+const initialVerdict =
+  streakDataset && defaultAsset
+    ? evaluateLiveAlphaVerdict(streakDataset, defaultAsset, 'all', 'all', '7', 5)
+    : null;
 ---
 
 <BaseLayout title={`${data.title} — ${SITE.brandTop} ${SITE.brandBottom}`} description={data.summary}>
   <article class="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-8 lg:px-14 lg:pt-8">
-    <!-- Asymmetric PDP Fold (Everyday Needs 62% Visual Stage / 35% Sticky Right Column) -->
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.72fr)_minmax(300px,0.95fr)] lg:gap-12">
+    <!-- Asymmetric PDP Fold (63% Visual Stage / 37% Sticky Control & Verdict Rail) -->
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(330px,1fr)] lg:gap-12">
       <!-- Left Visual Stage -->
       <div class="min-w-0" data-hero-fade>
         {
@@ -65,8 +78,8 @@ const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-gra
         }
       </div>
 
-      <!-- Right Sticky Editorial Column (Everyday Needs Product Detail Rhythm) -->
-      <aside class="lg:sticky lg:top-24 lg:self-start" data-hero-fade>
+      <!-- Right Sticky Editorial Column -->
+      <aside class="lg:sticky lg:top-20 lg:self-start" data-hero-fade>
         <div class="flex items-center justify-between gap-3">
           <a href="/estudios" data-cursor-label="volver" class="text-[12px] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]">
             {data.category} &middot; Estudio {data.index}
@@ -74,42 +87,102 @@ const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-gra
           <StatusIndicator status={data.status} subtle />
         </div>
 
-        <h1 class="ed-h1 mt-3 text-[var(--fg)]">
+        <h1 class="ed-h1 mt-2.5 text-[var(--fg)]">
           {data.title}
         </h1>
 
-        <!-- Hero Metric (analogous to price slot on Everyday Needs PDP) -->
-        <div class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span id="pdp-headline-metric" class="text-[24px] font-normal tracking-[-0.02em] text-[var(--fg)] tabular-nums">
-            {data.headlineMetric.value}
-          </span>
-          <span id="pdp-headline-label" class="text-[12.5px] text-[var(--fg-muted)]">
-            {data.headlineMetric.label}
-          </span>
-        </div>
-        {data.headlineMetric.delta && (
-          <p id="pdp-headline-delta" class="ed-micro mt-1">
-            {data.headlineMetric.delta}
-          </p>
-        )}
+        {
+          isStreakLab && streakDataset && initialVerdict && defaultAsset ? (
+            <div id="pdp-verdict-box" class="mt-4 border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="ed-micro uppercase tracking-[0.06em]">Veredicto de alfa</span>
+                <span
+                  id="pdp-verdict-badge"
+                  class="border border-[var(--candle-bear)] bg-[var(--candle-bear)]/12 px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--candle-bear)]"
+                >
+                  {initialVerdict.badgeText}
+                </span>
+              </div>
 
-        <!-- Interactive Lab Controls (mirrors Everyday Needs minimal borderless Quantity stepper!) -->
+              <p id="pdp-verdict-headline" class="mt-2 text-[13.5px] font-medium leading-snug text-[var(--fg)]">
+                {initialVerdict.headline}
+              </p>
+              <p id="pdp-verdict-explanation" class="mt-1 text-[12px] leading-[1.55] text-[var(--fg-secondary)]">
+                {initialVerdict.explanation}
+              </p>
+
+              <div class="mt-3 grid grid-cols-3 divide-x divide-[var(--border)] border-t border-[var(--border)] pt-2.5 font-mono tabular-nums">
+                <div class="pr-2">
+                  <span class="block text-[9.5px] text-[var(--fg-muted)]">I &middot; Bruto</span>
+                  <span
+                    id="pdp-eq-gross"
+                    class="text-[13px] font-medium"
+                    style={`color: ${initialVerdict.grossBps > 0 ? 'var(--candle-bull)' : 'var(--candle-bear)'};`}
+                  >
+                    {formatBps(initialVerdict.grossBps, 2)}
+                  </span>
+                </div>
+                <div class="px-2">
+                  <span class="block text-[9.5px] text-[var(--fg-muted)]">II &middot; Coste</span>
+                  <span id="pdp-eq-cost" class="text-[13px] font-medium text-[var(--candle-bear)]">
+                    &minus;{formatUnsignedBps(initialVerdict.costBps, 2)}
+                  </span>
+                </div>
+                <div class="pl-2">
+                  <span class="block text-[9.5px] text-[var(--fg-muted)]">Neto real</span>
+                  <span
+                    id="pdp-eq-net"
+                    class="text-[13px] font-semibold"
+                    style={`color: ${initialVerdict.netBps > 0 ? 'var(--candle-bull)' : 'var(--candle-bear)'};`}
+                  >
+                    {formatBps(initialVerdict.netBps, 2)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span id="pdp-headline-metric" class="text-[24px] font-normal tracking-[-0.02em] text-[var(--fg)] tabular-nums">
+                  {data.headlineMetric.value}
+                </span>
+                <span id="pdp-headline-label" class="text-[12.5px] text-[var(--fg-muted)]">
+                  {data.headlineMetric.label}
+                </span>
+              </div>
+              {data.headlineMetric.delta && (
+                <p id="pdp-headline-delta" class="ed-micro mt-1">
+                  {data.headlineMetric.delta}
+                </p>
+              )}
+            </>
+          )
+        }
+
+        <!-- Interactive Lab Sliders & Filters -->
         {
           isStreakLab && streakDataset && (
-            <div class="mt-7 space-y-5 border-t border-[var(--border)] pt-6">
-              <!-- Asset selector -->
+            <div class="mt-5 space-y-4 border-t border-[var(--border)] pt-4">
+              <!-- 1. Asset selector -->
               <div>
-                <p class="mb-2 text-[11.5px] text-[var(--fg-muted)]">Activo (muestra sintética)</p>
-                <div class="flex flex-wrap gap-2">
+                <div class="mb-1.5 flex items-baseline justify-between">
+                  <span class="text-[11.5px] text-[var(--fg-muted)]">Activo (9,07M velas 1m · 2018–2026)</span>
+                  <span id="pdp-asset-audit-tag" class="font-mono text-[10px] text-[var(--fg-muted)]">
+                    {defaultAsset
+                      ? `Bruto sig: ${defaultAsset.overallAudit.grossSignificantCells}/${defaultAsset.overallAudit.testedCells} · Neto: ${defaultAsset.overallAudit.netVerifiedCells}/${defaultAsset.overallAudit.testedCells}`
+                      : '0/30 celdas netas'}
+                  </span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
                   {streakDataset.assets.map((asset, idx) => (
                     <button
                       type="button"
                       data-asset-idx={idx}
                       data-cursor-label="activo"
                       class:list={[
-                        'cursor-pointer border px-3 py-1.5 font-mono text-[11px] transition-colors',
+                        'cursor-pointer border py-1.5 font-mono text-[11px] transition-colors',
                         idx === 0
-                          ? 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--fg)]'
+                          ? 'border-[var(--border-strong)] bg-[var(--fg)] text-[var(--bg)]'
                           : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]',
                       ]}
                     >
@@ -119,87 +192,173 @@ const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-gra
                 </div>
               </div>
 
-              <!-- Borderless minimal stepper (k negative candles) -->
-              <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
-                <label class="text-[12.5px] text-[var(--fg)]">Velas negativas (k)</label>
-                <div class="flex items-center gap-4 tabular-nums">
-                  <span id="pdp-streak-value" class="min-w-[1.5rem] text-center font-mono text-[14px] text-[var(--fg)]">
-                    7
-                  </span>
+              <!-- 2. Two-Part Mode Selector -->
+              <div>
+                <p class="mb-1.5 text-[11.5px] text-[var(--fg-muted)]">Parte del estudio en pantalla</p>
+                <div class="grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
-                    id="pdp-streak-minus"
-                    aria-label="Reducir número de velas negativas"
-                    data-cursor-label="−"
-                    class="flex h-7 w-7 cursor-pointer items-center justify-center text-[16px] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
+                    data-cost-mode="gross"
+                    data-cursor-label="estadística"
+                    class="cost-mode-pdp cursor-pointer border border-[var(--border-strong)] bg-[var(--bg-subtle)] py-1.5 font-mono text-[11px] text-[var(--fg)] transition-colors"
                   >
-                    &minus;
+                    I &middot; Estadística pura
                   </button>
                   <button
                     type="button"
-                    id="pdp-streak-plus"
-                    aria-label="Aumentar número de velas negativas"
-                    data-cursor-label="+"
-                    class="flex h-7 w-7 cursor-pointer items-center justify-center text-[16px] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
+                    data-cost-mode="net"
+                    data-cursor-label="costes"
+                    class="cost-mode-pdp cursor-pointer border border-[var(--border)] py-1.5 font-mono text-[11px] text-[var(--fg-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
                   >
-                    +
+                    II &middot; Impacto costes
                   </button>
                 </div>
               </div>
 
-              <!-- Horizon buttons -->
-              <div>
-                <p class="mb-2 text-[11.5px] text-[var(--fg-muted)]">Horizonte posterior</p>
-                <div class="grid grid-cols-5 gap-1.5">
-                  {streakDataset.assets[0].horizons.map((h) => (
+              <!-- 3. Streak k Slider (5..10 + botón 5+) -->
+              <div class="border-t border-[var(--border)] pt-3">
+                <div class="mb-1 flex items-center justify-between gap-2">
+                  <label for="pdp-streak-slider" class="text-[12px] text-[var(--fg)]">
+                    Velas rojas seguidas (k)
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <span id="pdp-streak-value" class="font-mono text-[12.5px] font-medium text-[var(--fg)] tabular-nums">
+                      k = 7
+                    </span>
                     <button
                       type="button"
-                      data-horizon-val={h}
-                      data-cursor-label={`+${h}m`}
-                      class:list={[
-                        'cursor-pointer border py-1.5 font-mono text-[11px] transition-colors',
-                        h === 1
-                          ? 'border-[var(--border-strong)] bg-[var(--fg)] text-[var(--bg)]'
-                          : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]',
-                      ]}
+                      id="pdp-streak-pooled-btn"
+                      data-cursor-label="5 o más"
+                      class="cursor-pointer border border-[var(--border)] px-2 py-0.5 font-mono text-[10px] text-[var(--fg-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
                     >
-                      +{h}m
+                      5+ (&ge;5)
                     </button>
+                  </div>
+                </div>
+                <input
+                  id="pdp-streak-slider"
+                  type="range"
+                  min="5"
+                  max="10"
+                  step="1"
+                  value="7"
+                  class="w-full accent-[var(--accent)] cursor-pointer"
+                />
+                <div class="mt-0.5 flex justify-between font-mono text-[9.5px] text-[var(--fg-muted)]">
+                  <span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+                </div>
+              </div>
+
+              <!-- 4. Horizon Slider (+1m .. +30m) -->
+              <div class="border-t border-[var(--border)] pt-3">
+                <div class="mb-1 flex items-center justify-between">
+                  <label for="pdp-horizon-slider" class="text-[12px] text-[var(--fg)]">
+                    Horizonte de salida (+h)
+                  </label>
+                  <span id="pdp-horizon-value" class="font-mono text-[12.5px] font-medium text-[var(--fg)] tabular-nums">
+                    +5m
+                  </span>
+                </div>
+                <input
+                  id="pdp-horizon-slider"
+                  type="range"
+                  min="0"
+                  max={defaultHorizons.length - 1}
+                  step="1"
+                  value="2"
+                  class="w-full accent-[var(--accent)] cursor-pointer"
+                />
+                <div class="mt-0.5 flex justify-between font-mono text-[9.5px] text-[var(--fg-muted)]">
+                  {defaultHorizons.map((h) => (
+                    <span>+{h}m</span>
                   ))}
                 </div>
+              </div>
+
+              <!-- 5. Year Slider (Todo 2018-2026 + 2018..2026) -->
+              <div class="border-t border-[var(--border)] pt-3">
+                <div class="mb-1 flex items-center justify-between gap-2">
+                  <label for="pdp-year-slider" class="text-[12px] text-[var(--fg)]">
+                    Desglose por año
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <span id="pdp-year-value" class="font-mono text-[12px] font-medium text-[var(--fg)] tabular-nums">
+                      Todo (2018–2026)
+                    </span>
+                    <button
+                      type="button"
+                      id="pdp-year-all-btn"
+                      data-cursor-label="todo"
+                      class="cursor-pointer border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--fg)] transition-colors"
+                    >
+                      Todo
+                    </button>
+                  </div>
+                </div>
+                <input
+                  id="pdp-year-slider"
+                  type="range"
+                  min="0"
+                  max={defaultYears.length}
+                  step="1"
+                  value="0"
+                  class="w-full accent-[var(--accent)] cursor-pointer"
+                />
+                <div id="pdp-year-ticks" class="mt-0.5 flex justify-between font-mono text-[9px] text-[var(--fg-muted)]">
+                  <span>Todo</span>
+                  <span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span>
+                </div>
+              </div>
+
+              <!-- 6. Volatility Regime Slider (Todas, Baja, Media, Alta, Extrema) -->
+              <div class="border-t border-[var(--border)] pt-3">
+                <div class="mb-1 flex items-center justify-between gap-2">
+                  <label for="pdp-vol-slider" class="text-[12px] text-[var(--fg)]">
+                    Régimen de volatilidad (30m)
+                  </label>
+                  <span id="pdp-vol-value" class="font-mono text-[11.5px] font-medium text-[var(--fg)] tabular-nums">
+                    Todas
+                  </span>
+                </div>
+                <input
+                  id="pdp-vol-slider"
+                  type="range"
+                  min="0"
+                  max={Math.max(0, defaultVols.length - 1)}
+                  step="1"
+                  value="0"
+                  class="w-full accent-[var(--accent)] cursor-pointer"
+                />
+                <div class="mt-0.5 flex justify-between font-mono text-[9.5px] text-[var(--fg-muted)]">
+                  <span>Todas</span>
+                  <span>Baja</span>
+                  <span>Media</span>
+                  <span>Alta</span>
+                  <span>Extrema</span>
+                </div>
+                <p id="pdp-vol-meta" class="mt-1 font-mono text-[10px] text-[var(--fg-muted)]">
+                  Rango mediano 1m: — bps &middot; Spread mediano: — bps
+                </p>
               </div>
             </div>
           )
         }
 
-        <!-- Primary Full-Width Rectangular CTA (Everyday Needs signature button) -->
-        <div class="mt-7 flex flex-col gap-2.5">
-          {data.notebookUrl && (
-            <a
-              href={data.notebookUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-magnetic
-              data-cursor-label="notebook"
-              class="btn-primary w-full"
-            >
-              <span>Abrir notebook teórico en GitHub &#8599;</span>
-            </a>
-          )}
+        <!-- Secondary Methodology Jump -->
+        <div class="mt-5 flex flex-col gap-2">
           <a href="#teoria" data-cursor-label="teoría" class="btn-secondary w-full">
-            <span>Leer base teórica y metodología</span>
+            <span>Leer metodología en 2 partes y ecuaciones</span>
           </a>
         </div>
 
-        <p class="mt-4 text-[11.5px] leading-[1.6] text-[var(--fg-muted)]">
+        <p class="mt-3 text-[11px] leading-[1.55] text-[var(--fg-muted)]">
           {data.dataStatus === 'demo-sintetica'
-            ? 'Nota: se muestran datos sintéticos calibrados para validar la estructura. Listo para reemplazar por el JSON de backtesting-engine.'
-            : `Datos verificados exportados por backtesting-engine · ${formattedDate}.`}
+            ? 'Nota: se muestran datos sintéticos calibrados para validar la estructura.'
+            : `Datos 1m verificados exportados por backtesting-engine (2018–2026) · ${formattedDate}.`}
         </p>
 
-        <!-- Minimal Hairline + Accordions (Everyday Needs signature!) -->
         {data.accordions.length > 0 && (
-          <div class="mt-7">
+          <div class="mt-5">
             {data.accordions.map((acc, i) => (
               <AccordionItem title={acc.title} content={acc.content} open={i === 0} />
             ))}
@@ -227,14 +386,14 @@ const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-gra
             <dd class="mt-0.5 text-[var(--fg)]">{data.universe}</dd>
           </div>
           <div>
-            <dt class="ed-micro">Fecha</dt>
-            <dd class="mt-0.5 text-[var(--fg)]">{formattedDate}</dd>
+            <dt class="ed-micro">{isStreakLab ? 'Muestra' : 'Fecha'}</dt>
+            <dd class="mt-0.5 text-[var(--fg)]">{isStreakLab ? '2018–2026 (9,07M velas)' : formattedDate}</dd>
           </div>
         </dl>
       </div>
 
-      <div class="max-w-2xl">
-        <p class="mb-8 text-[15.5px] leading-[1.72] text-[var(--fg-secondary)]">
+      <div class="min-w-0 max-w-[58rem]">
+        <p class="mb-8 max-w-[44rem] text-[15.5px] leading-[1.72] text-[var(--fg-secondary)]">
           {data.summary}
         </p>
 
@@ -244,7 +403,7 @@ const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-gra
       </div>
     </div>
 
-    <!-- Related Studies 3-Column Strip (mirrors Everyday Needs "You might also like") -->
+    <!-- Related Studies 3-Column Strip -->
     <section class="mt-24 border-t border-[var(--border)] pt-14">
       <div class="mb-10 flex items-baseline justify-between gap-4">
         <h2 class="ed-h2 text-[var(--fg)]">Otros estudios relacionados</h2>

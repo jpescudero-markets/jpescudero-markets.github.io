@@ -9,84 +9,123 @@ const { initialDataset } = Astro.props;
 const defaultAsset = initialDataset.assets[0];
 ---
 
-<div
-  id="streak-lab-root"
-  class="flex flex-col"
->
-  <!-- Matte Sage Textured Visual Stage (Everyday Needs PDP left bleed vibe) -->
-  <div class="plate-surface plate-surface--sage plate-grain p-4 sm:p-6 lg:p-8">
+<div id="streak-lab-root" class="flex flex-col">
+  <!-- Matte Sage Textured Visual Stage -->
+  <div class="plate-surface plate-surface--sage plate-grain p-3.5 sm:p-6 lg:p-7">
     <div class="relative z-10 bg-[#f6f5f1] text-[#2d2e2f]">
-      <!-- Top Minimal Instrument Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfddd6] px-4 py-3 sm:px-6">
-        <div class="flex flex-wrap items-center gap-1 sm:gap-5" role="tablist" aria-label="Vista del estudio">
+      <!-- Top Bar: 6 Visual Tabs + Explicit Two-Part Toggle (Bruto vs Neto) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfddd6] px-4 py-3 sm:px-5">
+        <div class="flex flex-wrap items-center gap-1 sm:gap-4" role="tablist" aria-label="Vista del laboratorio">
           <button
             type="button"
             role="tab"
             aria-selected="true"
-            data-lab-view="anatomy"
-            data-cursor-label="vista"
-            class="lab-tab border-b border-[#2d2e2f] py-1 text-[12.5px] font-medium text-[#2d2e2f] transition-colors cursor-pointer px-2 sm:px-0"
-          >
-            Anatomía
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected="false"
             data-lab-view="matrix"
-            data-cursor-label="vista"
-            class="lab-tab border-b border-transparent py-1 text-[12.5px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-2 sm:px-0"
+            data-cursor-label="matriz"
+            class="lab-tab border-b border-[#2d2e2f] py-1 text-[12px] font-medium text-[#2d2e2f] transition-colors cursor-pointer px-1.5 sm:px-0"
           >
-            Matriz k × h
+            Matriz k &times; h
           </button>
           <button
             type="button"
             role="tab"
             aria-selected="false"
-            data-lab-view="distribution"
-            data-cursor-label="vista"
-            class="lab-tab border-b border-transparent py-1 text-[12.5px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-2 sm:px-0"
+            data-lab-view="costs"
+            data-cursor-label="costes"
+            class="lab-tab border-b border-transparent py-1 text-[12px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-1.5 sm:px-0"
           >
-            Distribución
+            I vs II &middot; Costes
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-lab-view="years"
+            data-cursor-label="años"
+            class="lab-tab border-b border-transparent py-1 text-[12px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-1.5 sm:px-0"
+          >
+            Años (18–26)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-lab-view="volatility"
+            data-cursor-label="volatilidad"
+            class="lab-tab border-b border-transparent py-1 text-[12px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-1.5 sm:px-0"
+          >
+            Volatilidad
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-lab-view="anatomy"
+            data-cursor-label="cono"
+            class="lab-tab border-b border-transparent py-1 text-[12px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-1.5 sm:px-0"
+          >
+            Cono
           </button>
           <button
             type="button"
             role="tab"
             aria-selected="false"
             data-lab-view="episodes"
-            data-cursor-label="vista"
-            class="lab-tab border-b border-transparent py-1 text-[12.5px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-2 sm:px-0"
+            data-cursor-label="episodios"
+            class="lab-tab border-b border-transparent py-1 text-[12px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-1.5 sm:px-0"
           >
             Episodios
           </button>
         </div>
 
-        <span class="font-mono text-[10px] tracking-[0.04em] text-[#666862]">
-          {initialDataset.sourceMode === 'synthetic-demo' ? 'DEMO · Serie sintética' : 'MOTOR · Verificado'}
-        </span>
+        <!-- Inline Two-Part Switch mirrored inside canvas header -->
+        <div class="inline-flex border border-[#cfccc3] bg-[#eeece5] p-0.5 font-mono text-[10px]">
+          <button
+            type="button"
+            data-cost-mode="gross"
+            data-cursor-label="parte I"
+            class="cost-mode-btn bg-[#2d2e2f] px-2.5 py-1 text-[#f6f5f1] transition-colors cursor-pointer"
+          >
+            I &middot; Estadística bruta
+          </button>
+          <button
+            type="button"
+            data-cost-mode="net"
+            data-cursor-label="parte II"
+            class="cost-mode-btn px-2.5 py-1 text-[#5f615b] transition-colors hover:text-[#2d2e2f] cursor-pointer"
+          >
+            II &middot; Neto tras costes
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Filter Breadcrumb Strip inside Plate -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e6e4dd] bg-[#f1efe8] px-4 py-2 font-mono text-[10.5px] text-[#555751] sm:px-5">
+        <span id="lab-filter-pill">EUR/USD &middot; 2018–2026 &middot; Todas las volatilidades &middot; k = 7 &middot; +5m</span>
+        <span id="lab-years-consistency" class="text-[#2d2e2f]">0 / 9 años netos &gt; 0</span>
       </div>
 
       <!-- Canvas Stage -->
-      <div class="relative h-[380px] w-full sm:h-[440px] lg:h-[470px]">
+      <div class="relative h-[390px] w-full sm:h-[450px] lg:h-[475px]">
         <canvas
           id="streak-lab-canvas"
-          aria-label="Laboratorio interactivo de reversión tras racha de velas negativas en 1 minuto"
+          aria-label="Laboratorio interactivo 2018-2026 de 5 a 10 velas rojas consecutivas en 1 minuto"
           class="block h-full w-full"
         ></canvas>
 
         <!-- Quiet interactive tooltip overlay -->
         <div
           id="streak-lab-tooltip"
-          class="pointer-events-none absolute top-4 left-4 hidden border border-[#d6d3cb] bg-[#faf9f5]/95 px-3 py-2 font-mono text-[10.5px] leading-snug text-[#2d2e2f] backdrop-blur-xs"
+          class="pointer-events-none absolute top-3 left-3 hidden max-w-[270px] border border-[#c9c6bd] bg-[#faf9f5]/96 px-3 py-2 font-mono text-[10.5px] leading-relaxed text-[#2d2e2f] backdrop-blur-xs"
         ></div>
       </div>
 
       <!-- Episode Replay Sub-Bar (visible only in Episodios tab) -->
       <div
         id="streak-episodes-bar"
-        class="hidden flex-wrap items-center justify-between gap-3 border-t border-[#dfddd6] px-4 py-3 sm:px-6"
+        class="hidden flex-wrap items-center justify-between gap-3 border-t border-[#dfddd6] px-4 py-3 sm:px-5"
       >
-        <div class="flex flex-wrap items-center gap-2" id="streak-episodes-list"></div>
+        <div class="flex flex-wrap items-center gap-1.5" id="streak-episodes-list"></div>
         <button
           type="button"
           id="streak-replay-btn"
@@ -97,31 +136,42 @@ const defaultAsset = initialDataset.assets[0];
         </button>
       </div>
 
-      <!-- Bottom Telemetry Readout Strip -->
-      <div class="grid grid-cols-2 divide-y divide-[#dfddd6] border-t border-[#dfddd6] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        <div class="px-4 py-3.5 sm:px-5">
-          <p class="font-mono text-[10px] text-[#6a6c66]">Muestra (n)</p>
-          <p id="lab-stat-n" class="mt-0.5 text-[15px] font-medium text-[#2d2e2f] tabular-nums">—</p>
+      <!-- Bottom Two-Part Telemetry Strip: Parte I (Bruto) vs Parte II (Costes -> Neto) -->
+      <div class="grid grid-cols-2 divide-y divide-[#dfddd6] border-t border-[#dfddd6] sm:grid-cols-5 sm:divide-x sm:divide-y-0">
+        <div class="px-3.5 py-3 sm:px-4">
+          <p class="font-mono text-[9.5px] text-[#6a6c66]">Muestra (n)</p>
+          <p id="lab-stat-n" class="mt-0.5 text-[14.5px] font-medium text-[#2d2e2f] tabular-nums">—</p>
+          <p id="lab-stat-ci" class="font-mono text-[9.5px] text-[#6a6c66] tabular-nums">—</p>
         </div>
-        <div class="px-4 py-3.5 sm:px-5">
-          <p class="font-mono text-[10px] text-[#6a6c66]">IC Wilson 95%</p>
-          <p id="lab-stat-ci" class="mt-0.5 text-[15px] font-medium text-[#2d2e2f] tabular-nums">—</p>
+        <div class="px-3.5 py-3 sm:px-4">
+          <p class="font-mono text-[9.5px] text-[#6a6c66]">I &middot; P(giro bruto)</p>
+          <p id="lab-stat-prev" class="mt-0.5 text-[14.5px] font-medium text-[#2d2e2f] tabular-nums">—</p>
+          <p id="lab-stat-z" class="font-mono text-[9.5px] text-[#6a6c66] tabular-nums">—</p>
         </div>
-        <div class="px-4 py-3.5 sm:px-5">
-          <p class="font-mono text-[10px] text-[#6a6c66]">Retorno medio</p>
-          <p id="lab-stat-bps" class="mt-0.5 text-[15px] font-medium text-[#2d2e2f] tabular-nums">—</p>
+        <div class="px-3.5 py-3 sm:px-4">
+          <p class="font-mono text-[9.5px] text-[#6a6c66]">I &middot; Media bruta</p>
+          <p id="lab-stat-gross" class="mt-0.5 text-[14.5px] font-medium text-[#2d2e2f] tabular-nums">—</p>
+          <p id="lab-stat-med-gross" class="font-mono text-[9.5px] text-[#6a6c66] tabular-nums">—</p>
         </div>
-        <div class="px-4 py-3.5 sm:px-5">
-          <p class="font-mono text-[10px] text-[#6a6c66]">Estadístico z</p>
-          <p id="lab-stat-z" class="mt-0.5 text-[15px] font-medium text-[#2d2e2f] tabular-nums">—</p>
+        <div class="px-3.5 py-3 sm:px-4">
+          <p class="font-mono text-[9.5px] text-[#6a6c66]">II &middot; Coste real</p>
+          <p id="lab-stat-cost" class="mt-0.5 text-[14.5px] font-medium text-[#8c3d2e] tabular-nums">—</p>
+          <p id="lab-stat-cost-split" class="font-mono text-[9.5px] text-[#6a6c66] tabular-nums">—</p>
+        </div>
+        <div class="col-span-2 bg-[#efede6] px-3.5 py-3 sm:col-span-1 sm:px-4">
+          <p class="font-mono text-[9.5px] text-[#4d4f49]">II &middot; Media NETA</p>
+          <p id="lab-stat-net" class="mt-0.5 text-[14.5px] font-semibold text-[#8c3d2e] tabular-nums">—</p>
+          <p id="lab-stat-pnet" class="font-mono text-[9.5px] text-[#5c5e58] tabular-nums">—</p>
         </div>
       </div>
     </div>
 
     <!-- Subtle Specimen Plate Footnote -->
-    <div class="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#f3f3f3]/80">
+    <div class="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#f3f3f3]/85">
       <p id="lab-caption-asset">{defaultAsset.label} &middot; {defaultAsset.period}</p>
-      <p class="font-mono text-[10px]">spread supuesto: <span id="lab-caption-spread">{defaultAsset.spreadAssumptionBps.toFixed(1).replace('.', ',')}</span> bps</p>
+      <p class="font-mono text-[10px]">
+        coste mediano: <span id="lab-caption-spread">{defaultAsset.costModel.medianAllInCostBps.toFixed(2).replace('.', ',')}</span> bps ({defaultAsset.costModel.venue} &middot; spread 1m observado)
+      </p>
     </div>
   </div>
 </div>

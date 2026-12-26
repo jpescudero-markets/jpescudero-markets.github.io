@@ -26,7 +26,7 @@ Recomendación para no acabar con cientos de repositorios:
 2. **`jpescudero-markets/research-notebooks`** *(Público, 1 único repo)*: contiene subcarpetas por estudio (`estudios/001-siete-velas-rojas-1m/notebook.ipynb`) con el desarrollo teórico reproducible.
 3. **Este repositorio (`jpescudero-markets.github.io`)**: publica el blog en GitHub Pages leyendo esos JSONs validados con TypeScript.
 
-> **Nota de transparencia:** Los JSON actuales (`src/data/studies/streak-reversal-1m.json` y `src/data/portfolio.json`) están marcados como `"sourceMode": "synthetic-demo"` y son exclusivamente datos sintéticos de demostración hasta conectar exportaciones reales del motor.
+> **Nota de transparencia:** `src/data/studies/streak-reversal-1m.json` (`schemaVersion: "2.0.0"`, `"sourceMode": "backtesting-engine"`) contiene datos empíricos reales verificados (2018–2026, 9,07M de velas 1m en EURUSD, SP500 y XAUUSD con spreads bid-ask observados minuto a minuto y costes Darwinex). `src/data/portfolio.json` permanece marcado como `"sourceMode": "synthetic-demo"` hasta conectar una cuenta real o un DARWIN activo.
 
 ## Añadir un nuevo estudio
 
