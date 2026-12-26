@@ -9,6 +9,15 @@ import rehypeKatex from 'rehype-katex';
 export default defineConfig({
   site: 'https://jpescudero-markets.github.io',
   integrations: [mdx()],
+  redirects: {
+    '/estudios': '/studies',
+    '/cartera': '/portfolio',
+    '/contacto': '/contact',
+    '/estudios/siete-velas-rojas-1m': '/studies/seven-red-candles-1m',
+    '/estudios/apertura-rango-volatilidad': '/studies/opening-range-breakout',
+    '/estudios/huecos-fin-de-semana': '/studies/weekend-gaps',
+    '/estudios/clustering-volatilidad-intradia': '/studies/intraday-volatility-clock',
+  },
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],

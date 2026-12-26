@@ -1,8 +1,8 @@
 /**
- * Contrato de exportación v2 conectado a `backtesting-engine` (privado)
- * para estudios estadísticos en dos partes:
- *   Parte I  — Estadística pura (retorno y probabilidad bruta)
- *   Parte II — Realidad operativa (spread observado 1m + comisión + slippage -> neto)
+ * Export contract v2 connected to `backtesting-engine` (private)
+ * for two-part statistical studies:
+ *   Part I  — Pure statistics (gross return and reversal probability)
+ *   Part II — Execution reality (observed 1m spread + commission + slippage -> net)
  */
 
 export type VolRegimeId = 'all' | 'low' | 'mid' | 'high' | 'extreme';
@@ -15,52 +15,52 @@ export type AlphaVerdictStatus =
   | 'muestra-insuficiente';
 
 export interface StreakHorizonStats {
-  /** Horizonte en velas de 1 minuto (+1, +3, +5, +15, +30) */
+  /** Horizon in 1-minute bars (+1, +3, +5, +15, +30) */
   horizon: number;
-  /** Número de episodios observados para (activo, año, volatilidad, racha k, horizonte h) */
+  /** Number of observed episodes for (asset, year, volatility, streak k, horizon h) */
   n: number;
-  /** Parte I: Probabilidad empírica de cierre C_{t+h} > C_t */
+  /** Part I: Empirical probability of close C_{t+h} > C_t */
   pReversal: number;
-  /** Intervalo de confianza de Wilson 95% [inferior, superior] para pReversal */
+  /** Wilson 95% confidence interval [low, high] for pReversal */
   ciLow: number;
   ciHigh: number;
-  /** Probabilidad base incondicional para el mismo corte (activo, año, volatilidad, h) */
+  /** Unconditional baseline probability for the same slice (asset, year, volatility, h) */
   baselineProb: number;
-  /** Retorno medio bruto en puntos básicos (bps) */
+  /** Mean gross return in basis points (bps) */
   meanReturnBps: number;
-  /** Retorno medio incondicional (baseline) en bps */
+  /** Unconditional baseline mean return in bps */
   baselineReturnBps: number;
-  /** Mediana bruta en bps */
+  /** Gross median return in bps */
   medianReturnBps: number;
-  /** Percentiles brutos en bps */
+  /** Gross return percentiles in bps */
   p10Bps: number;
   p25Bps: number;
   p75Bps: number;
   p90Bps: number;
-  /** Estadístico z frente a la probabilidad base incondicional */
+  /** z-statistic against unconditional baseline probability */
   zScore: number;
-  /** Estadístico t de retorno medio bruto > 0 */
+  /** t-statistic for mean gross return > 0 */
   tStatGross: number;
-  /** Parte II: Coste medio de spread observado (0.5*entrada + 0.5*salida) en bps */
+  /** Part II: Mean observed spread cost (0.5*entry + 0.5*exit) in bps */
   spreadCostBps: number;
-  /** Coste fijo round-trip (comisión + slippage configurado) en bps */
+  /** Fixed round-trip cost (configured commission + slippage) in bps */
   fixedCostBps: number;
-  /** Coste efectivo total round-trip (bruto - neto causal desde O_{t+1}) en bps */
+  /** Effective total round-trip cost (gross - causal net from O_{t+1}) in bps */
   totalCostBps: number;
-  /** Retorno medio neto tras costes reales en bps */
+  /** Mean net return after real costs in bps */
   netMeanReturnBps: number;
-  /** Mediana neta tras costes reales en bps */
+  /** Median net return after real costs in bps */
   netMedianReturnBps: number;
-  /** Proporción de episodios con retorno neto > 0 tras costes */
+  /** Share of episodes with net return > 0 after costs */
   pNetPositive: number;
   netCiLow: number;
   netCiHigh: number;
-  /** Estadístico t de retorno medio neto > 0 */
+  /** t-statistic for mean net return > 0 */
   tStatNet: number;
 }
 
 export interface StreakCandle {
-  /** Precio relativo en bps respecto a la apertura de la primera vela de la racha */
+  /** Relative price in bps versus the open of the first candle in the streak */
   o: number;
   h: number;
   l: number;
@@ -79,7 +79,7 @@ export interface StreakEpisode {
   forwardReturn5mBps: number;
   netReturn5mBps?: number;
   costBps?: number;
-  outcome: 'giro' | 'continuacion';
+  outcome: 'giro' | 'continuacion' | 'reversal' | 'continuation';
 }
 
 export interface VolatilityRegimeMeta {
@@ -143,9 +143,9 @@ export interface StreakAssetDataset {
   horizons: number[];
   volatilityRegimes: VolatilityRegimeMeta[];
   overallAudit: AssetOverallAudit;
-  /** Corte completo "all|all" expandido por clave de racha ("5".."10", "5+") */
+  /** Full "all|all" slice expanded by streak key ("5".."10", "5+") */
   byStreak: Record<string, StreakHorizonStats[]>;
-  /** Cubo compacto indexado por "${yearKey}|${volKey}" -> streakKey -> filas numéricas */
+  /** Compact cube indexed by "${yearKey}|${volKey}" -> streakKey -> numeric rows */
   slices: Record<string, Record<string, number[][]>>;
   distribution: {
     focusK?: number;
@@ -218,12 +218,15 @@ export interface PortfolioSnapshot {
     totalTrades: number;
   };
   darwin: {
-    status: 'en-preparacion' | 'incubacion' | 'activo';
+    status: 'in-preparation' | 'incubation' | 'active';
     ticker: string | null;
     targetDScore: string;
-    trackRecordMonths: number;
+    trackRecordMonths: number | null;
     url: string | null;
+    widgetImageUrl?: string | null;
+    widgetDarkImageUrl?: string | null;
     note: string;
+    regionalNote?: string;
   };
   equityCurve: Array<{
     date: string;
@@ -239,7 +242,7 @@ export interface PortfolioSnapshot {
   }>;
   positions: Array<{
     symbol: string;
-    side: 'Largo' | 'Corto' | 'Liquidez';
+    side: 'Long' | 'Short' | 'Cash';
     weightPct: number;
     entry: string;
     current: string;

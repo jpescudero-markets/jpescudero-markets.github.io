@@ -10,19 +10,24 @@ const year = new Date().getFullYear();
       <!-- Left 3 Editorial Columns (mirrors everyday-needs.com footer rhythm) -->
       <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
         <div class="space-y-3 text-[13px]">
-          <p class="font-medium text-[var(--fg)]">Publicación</p>
+          <p class="font-medium text-[var(--fg)]">Publication</p>
           <ul class="space-y-2 text-[var(--fg-muted)]">
-            <li><a href="/estudios" class="ed-link hover:text-[var(--fg)]">Archivo de estudios</a></li>
-            <li><a href="/estudios/siete-velas-rojas-1m" class="ed-link hover:text-[var(--fg)]">Lab: 5–10 velas rojas (1m)</a></li>
-            <li><a href="/cartera" class="ed-link hover:text-[var(--fg)]">Cartera y métricas</a></li>
-            <li><a href="/cartera#darwin" class="ed-link hover:text-[var(--fg)]">Seguimiento Darwin</a></li>
-            <li><a href="/contacto" class="ed-link hover:text-[var(--fg)]">Contacto</a></li>
+            <li><a href="/studies" class="ed-link hover:text-[var(--fg)]">Research archive</a></li>
+            <li><a href="/studies/seven-red-candles-1m" class="ed-link hover:text-[var(--fg)]">Lab: 5–10 red candles (1m)</a></li>
+            <li><a href="/portfolio" class="ed-link hover:text-[var(--fg)]">Portfolio &amp; metrics</a></li>
+            <li><a href="/portfolio#darwin" class="ed-link hover:text-[var(--fg)]">DARWIN QMO</a></li>
+            <li><a href="/contact" class="ed-link hover:text-[var(--fg)]">Contact</a></li>
           </ul>
         </div>
 
         <div class="space-y-3 text-[13px]">
-          <p class="font-medium text-[var(--fg)]">Canales</p>
+          <p class="font-medium text-[var(--fg)]">Channels</p>
           <ul class="space-y-2 text-[var(--fg-muted)]">
+            <li>
+              <a href={SITE.links.darwinex} target="_blank" rel="noopener noreferrer" class="ed-link hover:text-[var(--fg)]">
+                Darwinex QMO &#8599;
+              </a>
+            </li>
             <li>
               <a href={SITE.links.linkedin} target="_blank" rel="noopener noreferrer" class="ed-link hover:text-[var(--fg)]">
                 LinkedIn &#8599;
@@ -30,7 +35,7 @@ const year = new Date().getFullYear();
             </li>
             <li>
               <a href={`mailto:${SITE.links.email}`} class="ed-link hover:text-[var(--fg)]">
-                Correo directo
+                Direct email
               </a>
             </li>
             <li>
@@ -38,15 +43,15 @@ const year = new Date().getFullYear();
                 jpescudero.github.io &#8599;
               </a>
             </li>
-            <li class="text-[12px] opacity-75">X / Twitter &middot; próximamente</li>
-            <li class="text-[12px] opacity-75">Instagram &middot; próximamente</li>
+            <li class="text-[12px] opacity-75">X / Twitter &middot; coming soon</li>
+            <li class="text-[12px] opacity-75">Instagram &middot; coming soon</li>
           </ul>
         </div>
 
         <div class="col-span-2 space-y-3 text-[13px] sm:col-span-1">
-          <p class="font-medium text-[var(--fg)]">Transparencia</p>
+          <p class="font-medium text-[var(--fg)]">Transparency</p>
           <p class="text-[12.5px] leading-[1.65] text-[var(--fg-muted)]">
-            Cuaderno de investigación estadística y registro personal. Ningún estudio ni gráfica constituye asesoramiento financiero ni recomendación de inversión.
+            Statistical research notebook and personal track record. No study, chart, or metric on this site constitutes financial advice or an investment recommendation.
           </p>
           <p class="ed-micro pt-1">
             {SITE.location}
@@ -54,19 +59,19 @@ const year = new Date().getFullYear();
         </div>
       </div>
 
-      <!-- Right Column: Single-box Editorial Updates Note (mirroring EN newsletter block) -->
+      <!-- Right Column: Single-box Editorial Updates Note -->
       <div class="space-y-3">
-        <p class="text-[13px] font-medium text-[var(--fg)]">Nuevos estudios</p>
+        <p class="text-[13px] font-medium text-[var(--fg)]">New studies</p>
         <p class="text-[12.5px] leading-[1.65] text-[var(--fg-muted)]">
-          Los estudios nuevos se publican aquí junto con sus notebooks teóricos. Puedes seguir la actividad desde GitHub o escribirme directamente.
+          New studies are published here alongside their reproducible notebooks. You can follow updates on GitHub or reach out directly by email.
         </p>
         <div class="flex border border-[var(--border-strong)] bg-transparent">
           <a
-            href={`mailto:${SITE.links.email}?subject=Aviso%20nuevos%20estudios%20jpescudero%20markets`}
-            data-cursor-label="escribir"
+            href={`mailto:${SITE.links.email}?subject=Updates%20on%20jpescudero%20markets`}
+            data-cursor-label="email"
             class="flex flex-1 items-center px-3.5 py-2.5 text-[12.5px] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
           >
-            Solicitar aviso por correo
+            Request email updates
           </a>
           <a
             href={SITE.links.githubOrg}
@@ -75,7 +80,7 @@ const year = new Date().getFullYear();
             data-cursor-label="github"
             class="flex items-center border-l border-[var(--border-strong)] px-4 py-2.5 text-[12.5px] font-normal text-[var(--fg)] transition-colors hover:bg-[var(--fg)] hover:text-[var(--bg)]"
           >
-            Seguir
+            Follow
           </a>
         </div>
       </div>

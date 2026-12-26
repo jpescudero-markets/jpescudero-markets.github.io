@@ -159,7 +159,8 @@ function initStreakLab() {
       btn.type = 'button';
       const active = idx === state.episodeIndex;
       const dateShort = ep.timestampUtc ? ep.timestampUtc.slice(0, 10) : `#${idx + 1}`;
-      btn.textContent = `${ep.outcome === 'giro' ? 'Giro' : 'Cont.'} · k=${ep.streakLength} (${dateShort})`;
+      const isRev = ep.outcome === 'giro' || ep.outcome === 'reversal';
+      btn.textContent = `${isRev ? 'Rev.' : 'Cont.'} · k=${ep.streakLength} (${dateShort})`;
       btn.className = active
         ? 'border border-[#2d2e2f] bg-[#2d2e2f] px-2.5 py-1 font-mono text-[10px] text-[#f6f5f1] cursor-pointer'
         : 'border border-[#d5d2ca] bg-transparent px-2.5 py-1 font-mono text-[10px] text-[#5c5e58] hover:border-[#2d2e2f] hover:text-[#2d2e2f] cursor-pointer';
@@ -224,13 +225,13 @@ function initStreakLab() {
     const yearTxt =
       state.yearKey === 'all'
         ? `${asset.years[0]}–${asset.years[asset.years.length - 1]}`
-        : `Año ${state.yearKey}`;
+        : `Year ${state.yearKey}`;
     const kTxt = state.streakKey === '5+' ? 'k ≥ 5 (5–10)' : `k = ${state.streakKey}`;
     if (filterPill) {
       filterPill.textContent = `${asset.label} · ${yearTxt} · ${volMeta.label} · ${kTxt} · +${state.horizon}m`;
     }
     if (yearsConsistency) {
-      yearsConsistency.textContent = `${verdict.positiveNetYears} / ${verdict.activeYears} años con neto > 0`;
+      yearsConsistency.textContent = `${verdict.positiveNetYears} / ${verdict.activeYears} net years > 0`;
       yearsConsistency.style.color = verdict.positiveNetYears >= 6 ? '#2f5d41' : '#7a3c30';
     }
 
@@ -240,8 +241,8 @@ function initStreakLab() {
       if (statCi) {
         statCi.textContent =
           st.n > 0
-            ? `IC ${(st.ciLow * 100).toFixed(1).replace('.', ',')}–${(st.ciHigh * 100).toFixed(1).replace('.', ',')}%`
-            : 'sin muestra';
+            ? `CI ${(st.ciLow * 100).toFixed(1)}–${(st.ciHigh * 100).toFixed(1)}%`
+            : 'no sample';
       }
       if (statPrev) statPrev.textContent = st.n > 0 ? formatPct(st.pReversal, 1) : '—';
       if (statZ) {
@@ -255,7 +256,7 @@ function initStreakLab() {
         statGross.style.color = st.meanReturnBps > 0 ? '#2f4d3b' : '#8c3d2e';
       }
       if (statMedGross) {
-        statMedGross.textContent = st.n > 0 ? `mediana ${formatBps(st.medianReturnBps, 2)}` : '—';
+        statMedGross.textContent = st.n > 0 ? `median ${formatBps(st.medianReturnBps, 2)}` : '—';
       }
       if (statCost) {
         statCost.textContent = st.n > 0 ? `−${formatUnsignedBps(st.totalCostBps, 2)}` : '—';
@@ -263,7 +264,7 @@ function initStreakLab() {
       if (statCostSplit) {
         statCostSplit.textContent =
           st.n > 0
-            ? `${st.spreadCostBps.toFixed(2).replace('.', ',')} sp + ${st.fixedCostBps.toFixed(2).replace('.', ',')} fijo`
+            ? `${st.spreadCostBps.toFixed(2)} sp + ${st.fixedCostBps.toFixed(2)} fixed`
             : '—';
       }
       if (statNet) {
@@ -273,14 +274,14 @@ function initStreakLab() {
       if (statPnet) {
         statPnet.textContent =
           st.n > 0
-            ? `${formatPct(st.pNetPositive, 1)} > coste · t ${formatSignedNum(st.tStatNet)}`
+            ? `${formatPct(st.pNetPositive, 1)} > cost · t ${formatSignedNum(st.tStatNet)}`
             : '—';
       }
     }
 
     if (capAsset) capAsset.textContent = `${asset.label} · ${asset.period}`;
     if (capSpread) {
-      capSpread.textContent = asset.costModel.medianAllInCostBps.toFixed(2).replace('.', ',');
+      capSpread.textContent = asset.costModel.medianAllInCostBps.toFixed(2);
     }
 
     // Verdict box in sticky right column
@@ -299,7 +300,7 @@ function initStreakLab() {
     }
     if (assetAuditTag) {
       const aud = asset.overallAudit;
-      assetAuditTag.textContent = `Bruto sig: ${aud.grossSignificantCells}/${aud.testedCells} · Neto: ${aud.netVerifiedCells}/${aud.testedCells}`;
+      assetAuditTag.textContent = `Gross sig: ${aud.grossSignificantCells}/${aud.testedCells} · Net: ${aud.netVerifiedCells}/${aud.testedCells}`;
     }
 
     // Sync sliders & controls
@@ -334,8 +335,8 @@ function initStreakLab() {
     if (yearValueEl) {
       yearValueEl.textContent =
         state.yearKey === 'all'
-          ? `Todo (${asset.years[0]}–${asset.years[asset.years.length - 1]})`
-          : `Año ${state.yearKey}`;
+          ? `All (${asset.years[0]}–${asset.years[asset.years.length - 1]})`
+          : `Year ${state.yearKey}`;
     }
     if (yearAllBtn) {
       const isAll = state.yearKey === 'all';
@@ -350,7 +351,7 @@ function initStreakLab() {
     if (volSlider) volSlider.value = String(vIdx);
     if (volValueEl) volValueEl.textContent = volMeta.shortLabel;
     if (volMetaEl) {
-      volMetaEl.textContent = `Rango mediano 1m: ${volMeta.medianRange1mBps.toFixed(2).replace('.', ',')} bps · Spread obs.: ${volMeta.medianSpreadBps.toFixed(2).replace('.', ',')} bps (${volMeta.eventSharePct.toFixed(0)}% muestra)`;
+      volMetaEl.textContent = `Median 1m range: ${volMeta.medianRange1mBps.toFixed(2)} bps · Obs. spread: ${volMeta.medianSpreadBps.toFixed(2)} bps (${volMeta.eventSharePct.toFixed(0)}% sample)`;
     }
 
     // Buttons active styles
@@ -395,7 +396,7 @@ function initStreakLab() {
   };
 
   /* =======================================================================
-     VIEW 1: Matriz k (5..10 y 5+) × Horizonte (+1m..+30m) — Bruto vs Neto
+     VIEW 1: Matrix k (5..10 & 5+) × Horizon (+1m..+30m) — Gross vs Net
      ======================================================================= */
   const drawMatrix = () => {
     const asset = getAsset();
@@ -418,11 +419,11 @@ function initStreakLab() {
     ctx.textAlign = 'left';
     const matrixHeader = narrow
       ? state.costMode === 'gross'
-        ? `I · BRUTO (bps / %) · ${asset.label}`
-        : `II · NETO (bps / n) · ${asset.label}`
+        ? `I · GROSS (bps / %) · ${asset.label}`
+        : `II · NET (bps / n) · ${asset.label}`
       : state.costMode === 'gross'
-        ? `PARTE I · ESTADÍSTICA PURA (bps brutos y % giro) · ${asset.label}`
-        : `PARTE II · REALIDAD OPERATIVA (bps NETOS tras spread 1m + comisión) · ${asset.label}`;
+        ? `PART I · PURE STATISTICS (gross bps & rev. %) · ${asset.label}`
+        : `PART II · EXECUTION REALITY (NET bps after 1m spread + comm.) · ${asset.label}`;
     ctx.fillText(matrixHeader, narrow ? 14 : padL, 24);
 
     horizons.forEach((h, c) => {
@@ -463,8 +464,8 @@ function initStreakLab() {
           ? '≥5 r.'
           : `${sKey} r.`
         : sKey === '5+'
-          ? '≥ 5 rojas'
-          : `${sKey} rojas`;
+          ? '≥ 5 red'
+          : `${sKey} red`;
       ctx.fillText(rowLabel, padL - (narrow ? 8 : 10), padT + (r + 0.5) * cellH + 3.5);
 
       list.forEach((st: StreakHorizonStats, c: number) => {
@@ -509,14 +510,14 @@ function initStreakLab() {
           ctx.fillStyle = darkFill ? '#f6f5f1' : '#262728';
           ctx.font = '500 10.5px "IBM Plex Mono", monospace';
           ctx.textAlign = 'center';
-          const mainTxt = `${valBps > 0 ? '+' : ''}${valBps.toFixed(2).replace('.', ',')}`;
+          const mainTxt = `${valBps > 0 ? '+' : ''}${valBps.toFixed(2)}`;
           ctx.fillText(mainTxt, cx + cellW / 2, cy + cellH / 2 - 2);
 
           ctx.fillStyle = darkFill ? 'rgba(246, 245, 241, 0.84)' : '#5d5f59';
           ctx.font = '9px "IBM Plex Mono", monospace';
           const subTxt =
             state.costMode === 'gross'
-              ? `${(st.pReversal * 100).toFixed(1).replace('.', ',')}%`
+              ? `${(st.pReversal * 100).toFixed(1)}%`
               : `n=${st.n >= 1000 ? `${(st.n / 1000).toFixed(1)}k` : st.n}`;
           ctx.fillText(subTxt, cx + cellW / 2, cy + cellH / 2 + 11);
         }
@@ -529,10 +530,10 @@ function initStreakLab() {
           tooltipHtml:
             st.n > 0
               ? `<strong>${sKey === '5+' ? 'k ≥ 5' : `k = ${sKey}`} · +${st.horizon}m</strong> (n = ${formatInt(st.n)})<br/>` +
-                `I · Bruto: <strong>${formatBps(st.meanReturnBps)}</strong> (${formatPct(st.pReversal)} giro, z=${formatSignedNum(st.zScore)})<br/>` +
-                `II · Coste real: <strong>−${formatUnsignedBps(st.totalCostBps)}</strong><br/>` +
-                `Expectativa neta: <strong>${formatBps(st.netMeanReturnBps)}</strong> (t=${formatSignedNum(st.tStatNet)})`
-              : `Sin observaciones en este filtro`,
+                `I · Gross: <strong>${formatBps(st.meanReturnBps)}</strong> (${formatPct(st.pReversal)} rev., z=${formatSignedNum(st.zScore)})<br/>` +
+                `II · Real cost: <strong>−${formatUnsignedBps(st.totalCostBps)}</strong><br/>` +
+                `Net expectancy: <strong>${formatBps(st.netMeanReturnBps)}</strong> (t=${formatSignedNum(st.tStatNet)})`
+              : `No observations for this slice`,
           onClick: () => {
             state.streakKey = sKey;
             state.horizon = st.horizon;
@@ -548,18 +549,18 @@ function initStreakLab() {
     ctx.fillText(
       narrow
         ? state.costMode === 'gross'
-          ? 'Bruto (bps) y % giro. Pulsa «II · Neto» para costes.'
-          : 'Neto tras spread + comisión. Verde > 0 · Rojo < 0.'
+          ? 'Gross (bps) & rev. %. Toggle “II · Net” for costs.'
+          : 'Net after spread + comm. Green > 0 · Red < 0.'
         : state.costMode === 'gross'
-          ? 'Celdas en bps brutos y % de giro. Conmuta arriba a «II · Neto tras costes» para ver cuántas sobreviven.'
-          : 'Celdas en bps NETOS tras spread observado + comisión. Verde = alfa neto positivo · Terracota = pérdida neta.',
+          ? 'Cells show gross bps and reversal %. Toggle “II · Net after costs” above to see what survives.'
+          : 'Cells show NET bps after observed spread + commission. Green = positive net alpha · Terracotta = net loss.',
       narrow ? 14 : padL,
       height - 16
     );
   };
 
   /* =======================================================================
-     VIEW 2: Puente Parte I (Bruto) vs Parte II (Coste real -> Neto)
+     VIEW 2: Part I (Gross) vs Part II (Real cost -> Net) bridge
      ======================================================================= */
   const drawCostBridge = () => {
     const asset = getAsset();
@@ -578,8 +579,8 @@ function initStreakLab() {
     ctx.textAlign = 'left';
     ctx.fillText(
       narrow
-        ? `I vs II · BRUTO / COSTE / NETO (${kLabel} · ${asset.label})`
-        : `PUENTE I vs II · RETORNO BRUTO vs COSTE REAL vs NETO (${kLabel} · ${asset.label})`,
+        ? `I vs II · GROSS / COST / NET (${kLabel} · ${asset.label})`
+        : `BRIDGE I vs II · GROSS RETURN vs REAL COST vs NET (${kLabel} · ${asset.label})`,
       narrow ? 14 : padL,
       24
     );
@@ -646,7 +647,7 @@ function initStreakLab() {
       ctx.font = isActive ? '600 9.5px "IBM Plex Mono", monospace' : '9px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(
-        `${st.netMeanReturnBps > 0 ? '+' : ''}${st.netMeanReturnBps.toFixed(2).replace('.', ',')}`,
+        `${st.netMeanReturnBps > 0 ? '+' : ''}${st.netMeanReturnBps.toFixed(2)}`,
         gx + barW * 1.15,
         st.netMeanReturnBps >= 0 ? ny - 6 : ny + 12
       );
@@ -662,11 +663,11 @@ function initStreakLab() {
         w: groupW,
         h: plotH + 24,
         tooltipHtml:
-          `<strong>Horizonte +${st.horizon}m (${kLabel})</strong> · n = ${formatInt(st.n)}<br/>` +
-          `1. Media bruta: <strong>${formatBps(st.meanReturnBps)}</strong><br/>` +
-          `2. Spread 1m obs.: <strong>−${formatUnsignedBps(st.spreadCostBps)}</strong><br/>` +
-          `3. Comisión + slip.: <strong>−${formatUnsignedBps(st.fixedCostBps)}</strong><br/>` +
-          `= Media NETA: <strong>${formatBps(st.netMeanReturnBps)}</strong>`,
+          `<strong>Horizon +${st.horizon}m (${kLabel})</strong> · n = ${formatInt(st.n)}<br/>` +
+          `1. Gross mean: <strong>${formatBps(st.meanReturnBps)}</strong><br/>` +
+          `2. Obs. 1m spread: <strong>−${formatUnsignedBps(st.spreadCostBps)}</strong><br/>` +
+          `3. Comm. + slip.: <strong>−${formatUnsignedBps(st.fixedCostBps)}</strong><br/>` +
+          `= NET mean: <strong>${formatBps(st.netMeanReturnBps)}</strong>`,
         onClick: () => {
           state.horizon = st.horizon;
           syncUI();
@@ -683,37 +684,37 @@ function initStreakLab() {
       ctx.fillStyle = '#52735e';
       ctx.fillRect(lx, legY - 7, 8, 7);
       ctx.fillStyle = '#2d2e2f';
-      ctx.fillText('Bruto', lx + 11, legY - 1);
+      ctx.fillText('Gross', lx + 11, legY - 1);
 
       ctx.fillStyle = '#c48668';
       ctx.fillRect(lx + 54, legY - 7, 8, 7);
       ctx.fillStyle = '#2d2e2f';
-      ctx.fillText('Coste (−bps)', lx + 65, legY - 1);
+      ctx.fillText('Cost (−bps)', lx + 65, legY - 1);
 
       ctx.fillStyle = '#9a4334';
       ctx.fillRect(lx + 142, legY - 7, 8, 7);
       ctx.fillStyle = '#2d2e2f';
-      ctx.fillText('Neto real', lx + 153, legY - 1);
+      ctx.fillText('Real net', lx + 153, legY - 1);
     } else {
       ctx.fillStyle = '#52735e';
       ctx.fillRect(padL, legY - 8, 10, 8);
       ctx.fillStyle = '#2d2e2f';
-      ctx.fillText('I · Retorno bruto', padL + 14, legY - 1);
+      ctx.fillText('I · Gross return', padL + 14, legY - 1);
 
       ctx.fillStyle = '#c48668';
       ctx.fillRect(padL + 118, legY - 8, 10, 8);
       ctx.fillStyle = '#2d2e2f';
-      ctx.fillText('II · Fricción coste (−bps)', padL + 132, legY - 1);
+      ctx.fillText('II · Cost friction (−bps)', padL + 132, legY - 1);
 
       ctx.fillStyle = '#9a4334';
       ctx.fillRect(padL + 278, legY - 8, 10, 8);
       ctx.fillStyle = '#2d2e2f';
-      ctx.fillText('Resultado NETO real (bps)', padL + 292, legY - 1);
+      ctx.fillText('Real NET result (bps)', padL + 292, legY - 1);
     }
   };
 
   /* =======================================================================
-     VIEW 3: Estabilidad anual 2018–2026 (Bruto vs Neto año por año)
+     VIEW 3: Yearly stability 2018–2026 (Gross vs Net by year)
      ======================================================================= */
   const drawYears = () => {
     const asset = getAsset();
@@ -733,8 +734,8 @@ function initStreakLab() {
     ctx.textAlign = 'left';
     ctx.fillText(
       narrow
-        ? `AÑOS 18–26 · ${asset.label} · ${kLabel} · +${state.horizon}m`
-        : `DESGLOSE ANUAL 2018–2026 · ${asset.label} · ${kLabel} · +${state.horizon}m · ${vMeta.shortLabel}`,
+        ? `YEARS 18–26 · ${asset.label} · ${kLabel} · +${state.horizon}m`
+        : `YEARLY BREAKDOWN 2018–2026 · ${asset.label} · ${kLabel} · +${state.horizon}m · ${vMeta.shortLabel}`,
       narrow ? 14 : padL,
       24
     );
@@ -802,11 +803,11 @@ function initStreakLab() {
         w: groupW,
         h: plotH + 34,
         tooltipHtml:
-          `<strong>Año ${year}</strong> (${kLabel} · +${state.horizon}m · n = ${formatInt(st.n)})<br/>` +
-          `I · Bruto: <strong>${formatBps(st.meanReturnBps)}</strong> (${formatPct(st.pReversal)} giro)<br/>` +
-          `II · Coste real: <strong>−${formatUnsignedBps(st.totalCostBps)}</strong><br/>` +
-          `Neto ${year}: <strong>${formatBps(st.netMeanReturnBps)}</strong><br/>` +
-          `<em>Clic para filtrar por ${year} (o volver a Todo)</em>`,
+          `<strong>Year ${year}</strong> (${kLabel} · +${state.horizon}m · n = ${formatInt(st.n)})<br/>` +
+          `I · Gross: <strong>${formatBps(st.meanReturnBps)}</strong> (${formatPct(st.pReversal)} rev.)<br/>` +
+          `II · Real cost: <strong>−${formatUnsignedBps(st.totalCostBps)}</strong><br/>` +
+          `Net ${year}: <strong>${formatBps(st.netMeanReturnBps)}</strong><br/>` +
+          `<em>Click to filter by ${year} (or reset to All)</em>`,
         onClick: () => {
           state.yearKey = state.yearKey === String(year) ? 'all' : String(year);
           syncUI();
@@ -822,27 +823,27 @@ function initStreakLab() {
       ctx.fillStyle = 'rgba(82, 115, 94, 0.7)';
       ctx.fillRect(lx, legY - 7, 8, 7);
       ctx.fillStyle = '#2d2e2f';
-      ctx.fillText('Izq.: Bruto', lx + 11, legY - 1);
+      ctx.fillText('Left: Gross', lx + 11, legY - 1);
 
       ctx.fillStyle = '#9a4334';
       ctx.fillRect(lx + 78, legY - 7, 8, 7);
       ctx.fillStyle = '#2d2e2f';
-      ctx.fillText('Dcha.: Neto (clic para filtrar)', lx + 89, legY - 1);
+      ctx.fillText('Right: Net (click to filter)', lx + 89, legY - 1);
     } else {
       ctx.fillStyle = 'rgba(82, 115, 94, 0.7)';
       ctx.fillRect(padL, legY - 8, 10, 8);
       ctx.fillStyle = '#2d2e2f';
-      ctx.fillText('Barra izq.: I · Bruto (bps)', padL + 14, legY - 1);
+      ctx.fillText('Left bar: I · Gross (bps)', padL + 14, legY - 1);
 
       ctx.fillStyle = '#9a4334';
       ctx.fillRect(padL + 166, legY - 8, 10, 8);
       ctx.fillStyle = '#2d2e2f';
-      ctx.fillText('Barra dcha.: II · Neto tras costes (clic en un año para aislarlo)', padL + 180, legY - 1);
+      ctx.fillText('Right bar: II · Net after costs (click a year to isolate it)', padL + 180, legY - 1);
     }
   };
 
   /* =======================================================================
-     VIEW 4: Régimen de Volatilidad Previa (Baja -> Extrema ≥ P90)
+     VIEW 4: Trailing volatility regime (Low -> Extreme ≥ P90)
      ======================================================================= */
   const drawVolatility = () => {
     const asset = getAsset();
@@ -862,8 +863,8 @@ function initStreakLab() {
     ctx.textAlign = 'left';
     ctx.fillText(
       narrow
-        ? `VOL. 30m · ${asset.label} · ${kLabel} · +${state.horizon}m`
-        : `IMPACTO DE LA VOLATILIDAD PREVIA (30m) · ${asset.label} · ${kLabel} · +${state.horizon}m · ${yTxt}`,
+        ? `30m VOL · ${asset.label} · ${kLabel} · +${state.horizon}m`
+        : `TRAILING VOLATILITY IMPACT (30m) · ${asset.label} · ${kLabel} · +${state.horizon}m · ${yTxt}`,
       narrow ? 14 : padL,
       24
     );
@@ -917,7 +918,7 @@ function initStreakLab() {
         ctx.font = '500 9.5px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
         ctx.fillText(
-          `${st.netMeanReturnBps > 0 ? '+' : ''}${st.netMeanReturnBps.toFixed(2).replace('.', ',')}`,
+          `${st.netMeanReturnBps > 0 ? '+' : ''}${st.netMeanReturnBps.toFixed(2)}`,
           gx + barW * 1.15,
           st.netMeanReturnBps >= 0 ? ny - 6 : ny + 12
         );
@@ -945,10 +946,10 @@ function initStreakLab() {
         h: plotH + 36,
         tooltipHtml:
           `<strong>${regime.label}</strong> (n = ${formatInt(st.n)})<br/>` +
-          `Rango 1m mediano: ${regime.medianRange1mBps.toFixed(2).replace('.', ',')} bps<br/>` +
-          `I · Bruto: <strong>${formatBps(st.meanReturnBps)}</strong> (${formatPct(st.pReversal)} giro)<br/>` +
-          `II · Coste obs.: <strong>−${formatUnsignedBps(st.totalCostBps)}</strong><br/>` +
-          `Resultado NETO: <strong>${formatBps(st.netMeanReturnBps)}</strong> (t=${formatSignedNum(st.tStatNet)})`,
+          `Median 1m range: ${regime.medianRange1mBps.toFixed(2)} bps<br/>` +
+          `I · Gross: <strong>${formatBps(st.meanReturnBps)}</strong> (${formatPct(st.pReversal)} rev.)<br/>` +
+          `II · Obs. cost: <strong>−${formatUnsignedBps(st.totalCostBps)}</strong><br/>` +
+          `NET result: <strong>${formatBps(st.netMeanReturnBps)}</strong> (t=${formatSignedNum(st.tStatNet)})`,
         onClick: () => {
           state.volKey = state.volKey === regime.id ? 'all' : regime.id;
           syncUI();
@@ -961,15 +962,15 @@ function initStreakLab() {
     ctx.textAlign = 'left';
     ctx.fillText(
       narrow
-        ? 'Bruto · −Coste · Neto real (clic para activar).'
-        : 'Verde medio: I · Bruto · Ocre: −Coste observado · Derecha: II · Neto real (clic para activar régimen).',
+        ? 'Gross · −Cost · Real net (click to filter).'
+        : 'Mid green: I · Gross · Ochre: −Observed cost · Right: II · Real net (click to toggle regime).',
       narrow ? 14 : padL,
       height - 10
     );
   };
 
   /* =======================================================================
-     VIEW 5: Cono de trayectoria + Barrera de coste real
+     VIEW 5: Trajectory cone + real cost barrier
      ======================================================================= */
   const drawAnatomy = () => {
     const asset = getAsset();
@@ -992,8 +993,8 @@ function initStreakLab() {
     ctx.textAlign = 'left';
     ctx.fillText(
       narrow
-        ? `01 / Racha (${state.streakKey === '5+' ? '≥5' : `k=${kDraw}`})`
-        : `01 / Racha observada (${state.streakKey === '5+' ? 'k ≥ 5' : `k = ${kDraw}`})`,
+        ? `01 / Streak (${state.streakKey === '5+' ? '≥5' : `k=${kDraw}`})`
+        : `01 / Observed streak (${state.streakKey === '5+' ? 'k ≥ 5' : `k = ${kDraw}`})`,
       narrow ? 14 : padL,
       24
     );
@@ -1001,11 +1002,11 @@ function initStreakLab() {
     ctx.fillText(
       narrow
         ? state.costMode === 'gross'
-          ? '02 / Bruto + coste'
-          : '02 / Cono NETO'
+          ? '02 / Gross + cost'
+          : '02 / NET cone'
         : state.costMode === 'gross'
-          ? '02 / Cono bruto + umbral de coste (línea roja)'
-          : '02 / Cono NETO descontando coste real',
+          ? '02 / Gross cone + cost barrier (red line)'
+          : '02 / NET cone after real execution costs',
       width - (narrow ? 14 : padR),
       24
     );
@@ -1112,7 +1113,7 @@ function initStreakLab() {
       ctx.fillStyle = '#a45141';
       ctx.font = '9.5px "IBM Plex Mono", monospace';
       ctx.textAlign = 'right';
-      ctx.fillText('umbral break-even (coste real)', width - padR, lastCostY - 5);
+      ctx.fillText('break-even threshold (real cost)', width - padR, lastCostY - 5);
     }
 
     // Mean trajectory curve
@@ -1151,15 +1152,15 @@ function initStreakLab() {
     ctx.textAlign = 'left';
     ctx.fillText(
       narrow
-        ? 'Bandas P10–P90 · Media · Línea roja: coste real.'
-        : 'Bandas P25–P75 y P10–P90 · Línea continua: retorno medio · Línea roja discontinua: coste real round-trip.',
+        ? 'P10–P90 bands · Mean · Red line: real cost.'
+        : 'P25–P75 and P10–P90 bands · Solid line: mean return · Dashed red line: real round-trip cost.',
       narrow ? 14 : padL,
       height - 14
     );
   };
 
   /* =======================================================================
-     VIEW 6: Episodios históricos reales (2018–2026)
+     VIEW 6: Real historical episodes (2018–2026)
      ======================================================================= */
   const drawEpisodes = () => {
     const asset = getAsset();
@@ -1188,24 +1189,25 @@ function initStreakLab() {
     );
 
     const narrow = width < 520;
+    const stackedHeader = width < 920;
     ctx.fillStyle = '#2d2e2f';
     ctx.font = narrow ? '500 9.5px "Inter", sans-serif' : '500 11px "Inter", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(
       narrow ? `${ep.label}` : `${ep.label} · ${ep.session}`,
       narrow ? 14 : padL,
-      narrow ? 20 : 25
+      stackedHeader ? 20 : 25
     );
 
     ctx.fillStyle = '#5c5e58';
     ctx.font = narrow ? '9px "IBM Plex Mono", monospace' : '10px "IBM Plex Mono", monospace';
-    ctx.textAlign = narrow ? 'left' : 'right';
+    ctx.textAlign = stackedHeader ? 'left' : 'right';
     const net5 =
-      typeof ep.netReturn5mBps === 'number' ? ` · neto +5m: ${formatBps(ep.netReturn5mBps)}` : '';
+      typeof ep.netReturn5mBps === 'number' ? ` · net +5m: ${formatBps(ep.netReturn5mBps)}` : '';
     ctx.fillText(
-      `bruto +5m: ${formatBps(ep.forwardReturn5mBps)}${net5}`,
-      narrow ? 14 : width - padR,
-      narrow ? 34 : 25
+      `gross +5m: ${formatBps(ep.forwardReturn5mBps)}${net5}`,
+      stackedHeader ? (narrow ? 14 : padL) : width - padR,
+      stackedHeader ? 35 : 25
     );
 
     const refPrice = ep.streakCandles[ep.streakCandles.length - 1].c;
@@ -1247,14 +1249,14 @@ function initStreakLab() {
     ctx.fillStyle = '#6c6e68';
     ctx.font = '9.5px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('cierre racha (t=0)', splitX, padT + plotH + 18);
+    ctx.fillText('streak close (t=0)', splitX, padT + plotH + 18);
 
     ctx.textAlign = 'left';
     ctx.font = narrow ? '9px "Inter", sans-serif' : '10px "Inter", sans-serif';
     ctx.fillText(
       narrow
-        ? `Episodio real 1m · coste obs.: ${formatUnsignedBps(ep.costBps ?? 0)}.`
-        : `Secuencia histórica real 1m extraída de backtesting-engine (coste observado en el episodio: ${formatUnsignedBps(ep.costBps ?? 0)}).`,
+        ? `Real 1m episode · obs. cost: ${formatUnsignedBps(ep.costBps ?? 0)}.`
+        : `Real historical 1m sequence from backtesting-engine (observed episode cost: ${formatUnsignedBps(ep.costBps ?? 0)}).`,
       narrow ? 14 : padL,
       height - 14
     );

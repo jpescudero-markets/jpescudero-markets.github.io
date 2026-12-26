@@ -7,7 +7,7 @@ import { SITE } from '@/config/site';
 import portfolioData from '@/data/portfolio.json';
 import type { PortfolioSnapshot } from '@/lib/studies/types';
 
-const allStudies = (await getCollection('estudios')).sort((a, b) =>
+const allStudies = (await getCollection('studies')).sort((a, b) =>
   a.data.index.localeCompare(b.data.index)
 );
 const featuredStudies = allStudies.filter((s) => s.data.featured).slice(0, 3);
@@ -26,15 +26,15 @@ const snapshot = portfolioData as PortfolioSnapshot;
       <!-- Quiet Left Rail (signature 25% Everyday Needs breathing space) -->
       <aside class="hidden lg:flex lg:flex-col lg:justify-between" data-hero-fade>
         <div class="space-y-3 pt-2">
-          <p class="ed-micro">Índice 01 — {String(allStudies.length).padStart(2, '0')}</p>
+          <p class="ed-micro">Index 01 — {String(allStudies.length).padStart(2, '0')}</p>
           <p class="text-[12.5px] leading-[1.6] text-[var(--fg-muted)]">
-            Investigación empírica sobre velas, rachas, volatilidad y ejecución.
+            Empirical research on candles, streaks, volatility, and real execution.
           </p>
         </div>
 
         <div class="space-y-2 pb-1">
           <p class="ed-micro" data-scramble-init>Madrid &middot; UTC+1</p>
-          <p class="text-[12px] text-[var(--fg-muted)]">9,07M velas 1m &middot; Motor verificado</p>
+          <p class="text-[12px] text-[var(--fg-muted)]">9.07M 1m bars &middot; Verified engine</p>
         </div>
       </aside>
 
@@ -43,45 +43,45 @@ const snapshot = portfolioData as PortfolioSnapshot;
         <div class="max-w-3xl pt-2">
           <p class="ed-caption mb-6 flex items-center gap-2.5" data-hero-fade>
             <span class="inline-block h-1.5 w-1.5 bg-[var(--accent)]" aria-hidden="true"></span>
-            <span>Cuaderno cuantitativo personal</span>
+            <span>Personal quantitative notebook</span>
           </p>
 
           <h1 class="ed-display-xl text-[var(--fg)]">
             <span class="reveal-mask">
-              <span class="block" data-hero-line>Estudios propios</span>
+              <span class="block" data-hero-line>Original studies</span>
             </span>
             <span class="reveal-mask">
-              <span class="block text-[var(--fg-muted)]" data-hero-line>sobre el precio</span>
+              <span class="block text-[var(--fg-muted)]" data-hero-line>on price</span>
             </span>
             <span class="reveal-mask">
-              <span class="block" data-hero-line>y sus velas.</span>
+              <span class="block" data-hero-line>and its candles.</span>
             </span>
           </h1>
 
           <div class="mt-9 h-px w-full max-w-md bg-[var(--border-strong)]" data-draw-line></div>
 
           <p class="mt-6 max-w-xl text-[15px] leading-[1.72] text-[var(--fg-secondary)]" data-hero-fade>
-            Qué ocurre tras 5 a 10 velas rojas en un minuto, cómo se comportan las aperturas o dónde se concentra la volatilidad. Ideas estadísticas presentadas con claridad visual, notebooks reproducibles y seguimiento de cartera.
+            What happens after 5 to 10 red 1-minute candles, how opening ranges behave, and where volatility clusters. Statistical ideas presented with visual clarity, reproducible notebooks, and live DARWIN tracking.
           </p>
 
           <div class="mt-9 flex flex-wrap items-center gap-4" data-hero-fade>
             <a
-              href={`/estudios/${flagship.id.replace(/\.(md|mdx)$/, '')}`}
+              href={`/studies/${flagship.id.replace(/\.(md|mdx)$/, '')}`}
               data-magnetic
-              data-cursor-label="explorar"
+              data-cursor-label="explore"
               class="btn-primary"
             >
-              <span>Abrir estudio 01: 5–10 velas rojas</span>
+              <span>Open study 01: 5–10 red candles</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
 
             <a
-              href="/estudios"
+              href="/studies"
               data-magnetic
-              data-cursor-label="archivo"
+              data-cursor-label="archive"
               class="btn-secondary"
             >
-              <span>Todos los estudios ({allStudies.length})</span>
+              <span>All studies ({allStudies.length})</span>
             </a>
           </div>
         </div>
@@ -89,14 +89,14 @@ const snapshot = portfolioData as PortfolioSnapshot;
         <!-- Bottom Quiet Index Strip + Scroll Cue -->
         <div class="flex flex-wrap items-end justify-between gap-6 border-t border-[var(--border)] pt-6" data-hero-fade>
           <div class="flex flex-wrap items-center gap-x-7 gap-y-2 text-[12.5px] text-[var(--fg-muted)]">
-            <a href="/estudios" data-cursor-label="estudios" class="ed-link hover:text-[var(--fg)]">Estudios</a>
-            <a href="/cartera" data-cursor-label="cartera" class="ed-link hover:text-[var(--fg)]">Cartera y métricas</a>
-            <a href="/cartera#darwin" data-cursor-label="darwin" class="ed-link hover:text-[var(--fg)]">Darwin</a>
-            <a href="/contacto" data-cursor-label="contacto" class="ed-link hover:text-[var(--fg)]">Contacto</a>
+            <a href="/studies" data-cursor-label="studies" class="ed-link hover:text-[var(--fg)]">Studies</a>
+            <a href="/portfolio" data-cursor-label="portfolio" class="ed-link hover:text-[var(--fg)]">Portfolio &amp; metrics</a>
+            <a href="/portfolio#darwin" data-cursor-label="darwin" class="ed-link hover:text-[var(--fg)]">DARWIN QMO</a>
+            <a href="/contact" data-cursor-label="contact" class="ed-link hover:text-[var(--fg)]">Contact</a>
           </div>
 
-          <a href="#estudios-destacados" data-cursor-label="bajar" class="hidden items-center gap-3 sm:inline-flex">
-            <span class="ed-micro">Explorar</span>
+          <a href="#featured-studies" data-cursor-label="scroll" class="hidden items-center gap-3 sm:inline-flex">
+            <span class="ed-micro">Explore</span>
             <span class="scroll-cue-line" aria-hidden="true"></span>
           </a>
         </div>
@@ -105,15 +105,15 @@ const snapshot = portfolioData as PortfolioSnapshot;
   </section>
 
   <!-- Section 01: Everyday Needs 3-Column Portrait Plates Grid -->
-  <section id="estudios-destacados" class="mx-auto w-full max-w-[1440px] px-4 pt-20 sm:px-8 lg:grid lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8 lg:px-14 lg:pt-28">
+  <section id="featured-studies" class="mx-auto w-full max-w-[1440px] px-4 pt-20 sm:px-8 lg:grid lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8 lg:px-14 lg:pt-28">
     <div class="mb-8 lg:mb-0" data-reveal>
-      <p class="ed-micro">01 / Publicaciones</p>
-      <h2 class="ed-h2 mt-2 text-[var(--fg)]">Estudios recientes</h2>
+      <p class="ed-micro">01 / Publications</p>
+      <h2 class="ed-h2 mt-2 text-[var(--fg)]">Recent studies</h2>
       <p class="mt-3 max-w-[180px] text-[12.5px] leading-[1.65] text-[var(--fg-muted)]">
-        Pasa el cursor sobre cada lámina para desplegar su huella estadística.
+        Hover over each plate to unfold its statistical fingerprint.
       </p>
-      <a href="/estudios" data-cursor-label="ver todos" class="ed-link mt-5 text-[12.5px] text-[var(--fg)]">
-        <span>Ver archivo completo</span>
+      <a href="/studies" data-cursor-label="view all" class="ed-link mt-5 text-[12.5px] text-[var(--fg)]">
+        <span>View full archive</span>
         <span aria-hidden="true">&rarr;</span>
       </a>
     </div>
@@ -123,13 +123,13 @@ const snapshot = portfolioData as PortfolioSnapshot;
     </div>
   </section>
 
-  <!-- Section 02: Asymmetric Cartera & Darwin Preview -->
+  <!-- Section 02: Asymmetric Portfolio & DARWIN QMO Preview -->
   <section class="mx-auto w-full max-w-[1440px] px-4 pt-24 sm:px-8 lg:grid lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8 lg:px-14 lg:pt-32">
     <div class="mb-8 lg:mb-0" data-reveal>
       <p class="ed-micro">02 / Track record</p>
-      <h2 class="ed-h2 mt-2 text-[var(--fg)]">Cartera y Darwin</h2>
+      <h2 class="ed-h2 mt-2 text-[var(--fg)]">Portfolio &amp; Darwin</h2>
       <p class="mt-3 max-w-[180px] text-[12.5px] leading-[1.65] text-[var(--fg-muted)]">
-        Estructura lista para publicar la curva real y el futuro enlace a Darwinex.
+        Direct access to DARWIN QMO plus an illustrative curve slot ready for API sync.
       </p>
     </div>
 
@@ -141,49 +141,67 @@ const snapshot = portfolioData as PortfolioSnapshot;
           <div class="space-y-4">
             <div class="inline-flex items-center gap-2 font-mono text-[10.5px] text-[var(--fg-muted)]">
               <span class="inline-block h-1.5 w-1.5 rounded-full bg-[#c99e63]" aria-hidden="true"></span>
-              <span>Demo simulada &middot; Sin cuenta real conectada</span>
+              <span>Simulated demo curve &middot; Not linked to QMO returns yet</span>
             </div>
 
             <h3 class="ed-h1 text-[var(--fg)]">
-              Seguimiento transparente sin ruido de bróker.
+              Transparent tracking without broker noise.
             </h3>
 
             <p class="text-[13.5px] leading-[1.7] text-[var(--fg-secondary)]">
-              Cuando la cartera opere en vivo, este módulo leerá un único archivo JSON actualizado automáticamente desde tu entorno de ejecución o API, mostrando retorno, drawdown, exposición y el acceso directo al DARWIN.
+              The chart on the left displays synthetic demo data to preview the layout. Live tracking is available directly on Darwinex under ticker <strong>QMO</strong>, and this module is prepared to sync real returns automatically via the Darwinex API or an official widget image.
             </p>
           </div>
 
           <dl class="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[var(--border)] pt-6 tabular-nums">
             <div>
-              <dt class="ed-micro">Retorno demo</dt>
+              <dt class="ed-micro">Demo return</dt>
               <dd class="mt-1 text-[20px] font-normal text-[var(--fg)]">
-                +{snapshot.summary.totalReturnPct.toFixed(1).replace('.', ',')} %
+                +{snapshot.summary.totalReturnPct.toFixed(1)}%
               </dd>
             </div>
             <div>
-              <dt class="ed-micro">Drawdown máx.</dt>
+              <dt class="ed-micro">Max drawdown</dt>
               <dd class="mt-1 text-[20px] font-normal text-[var(--fg)]">
-                {snapshot.summary.maxDrawdownPct.toFixed(1).replace('.', ',')} %
+                {snapshot.summary.maxDrawdownPct.toFixed(1)}%
               </dd>
             </div>
             <div>
               <dt class="ed-micro">Sharpe (sim.)</dt>
               <dd class="mt-1 text-[20px] font-normal text-[var(--fg)]">
-                {snapshot.summary.sharpeRatio.toFixed(2).replace('.', ',')}
+                {snapshot.summary.sharpeRatio.toFixed(2)}
               </dd>
             </div>
             <div>
-              <dt class="ed-micro">Estado Darwin</dt>
-              <dd class="mt-1 text-[14px] font-normal text-[var(--fg-muted)]">
-                En preparación
+              <dt class="ed-micro">Live DARWIN</dt>
+              <dd class="mt-1 text-[16px] font-normal text-[var(--fg)]">
+                <a
+                  href={SITE.links.darwinex}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor-label="darwinex"
+                  class="ed-link inline-flex items-center gap-1.5 font-mono text-[14px] hover:text-[var(--accent)]"
+                >
+                  <span class="inline-block h-1.5 w-1.5 rounded-full bg-[#7fa885]" aria-hidden="true"></span>
+                  <span>{snapshot.darwin.ticker ?? 'QMO'} &#8599;</span>
+                </a>
               </dd>
             </div>
           </dl>
 
-          <div>
-            <a href="/cartera" data-magnetic data-cursor-label="cartera" class="btn-secondary">
-              <span>Ver detalle de cartera y Darwin</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="/portfolio" data-magnetic data-cursor-label="portfolio" class="btn-secondary">
+              <span>Portfolio &amp; DARWIN details</span>
               <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a
+              href={SITE.links.darwinex}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor-label="darwinex"
+              class="ed-link px-1 text-[12.5px] text-[var(--fg-muted)] hover:text-[var(--fg)]"
+            >
+              <span>Open QMO on Darwinex &#8599;</span>
             </a>
           </div>
         </div>
@@ -194,18 +212,18 @@ const snapshot = portfolioData as PortfolioSnapshot;
   <!-- Section 03: Quiet Contact Directory Strip -->
   <section class="mx-auto w-full max-w-[1440px] px-4 pt-24 sm:px-8 lg:grid lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8 lg:px-14 lg:pt-32">
     <div class="mb-8 lg:mb-0" data-reveal>
-      <p class="ed-micro">03 / Contacto</p>
-      <h2 class="ed-h2 mt-2 text-[var(--fg)]">Canales directos</h2>
+      <p class="ed-micro">03 / Contact</p>
+      <h2 class="ed-h2 mt-2 text-[var(--fg)]">Direct channels</h2>
     </div>
 
     <div class="border-t border-[var(--border)] pt-10" data-reveal>
-      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_minmax(0,0.75fr)_minmax(0,0.75fr)]">
         <div class="border-b border-[var(--border)] pb-6 lg:border-r lg:border-b-0 lg:pr-6 lg:pb-0">
-          <p class="ed-micro">01 &middot; Correo</p>
+          <p class="ed-micro">01 &middot; Email</p>
           <a
             href={`mailto:${SITE.links.email}`}
-            data-cursor-label="correo"
-            class="ed-link mt-3 break-all font-mono text-[12px] text-[var(--fg)] hover:text-[var(--accent)]"
+            data-cursor-label="email"
+            class="ed-link mt-3 font-mono text-[11.5px] text-[var(--fg)] hover:text-[var(--accent)] sm:whitespace-nowrap"
           >
             {SITE.links.email}
           </a>
@@ -227,21 +245,21 @@ const snapshot = portfolioData as PortfolioSnapshot;
 
         <div class="border-b border-[var(--border)] pb-6 lg:border-r lg:border-b-0 lg:pr-6 lg:pb-0">
           <p class="ed-micro">03 &middot; X / Twitter</p>
-          <p class="mt-3 text-[13px] text-[var(--fg-muted)]">Próximamente</p>
+          <p class="mt-3 text-[13px] text-[var(--fg-muted)]">Coming soon</p>
         </div>
 
         <div>
           <p class="ed-micro">04 &middot; Instagram</p>
-          <p class="mt-3 text-[13px] text-[var(--fg-muted)]">Próximamente</p>
+          <p class="mt-3 text-[13px] text-[var(--fg-muted)]">Coming soon</p>
         </div>
       </div>
 
       <div class="mt-10 flex flex-wrap items-center justify-between gap-4">
         <p class="text-[12.5px] text-[var(--fg-muted)]">
-          Próximamente publicaré también cuentas en X / Twitter e Instagram para compartir estudios y gráficos breves.
+          Dedicated X / Twitter and Instagram accounts are coming soon to share short research notes and charts.
         </p>
-        <a href="/contacto" data-cursor-label="contacto" class="ed-link text-[12.5px] text-[var(--fg)]">
-          <span>Ir a contacto</span>
+        <a href="/contact" data-cursor-label="contact" class="ed-link text-[12.5px] text-[var(--fg)]">
+          <span>Go to contact</span>
           <span aria-hidden="true">&rarr;</span>
         </a>
       </div>

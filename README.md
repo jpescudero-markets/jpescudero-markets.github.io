@@ -1,35 +1,42 @@
 # jpescudero markets
 
-Base editorial y laboratorio visual de estudios estadísticos sobre mercados, microestructura de velas y seguimiento de cartera.
+Editorial research base and visual laboratory for statistical market studies, candle microstructure, and systematic portfolio tracking.
 
-## Enfoque visual y técnico
+## Visual & Technical Approach
 
-- **Estilo editorial:** Inspirado en [everyday-needs.com](https://www.everyday-needs.com/) — tipografía neo-grotesca limpia (`Inter` + `IBM Plex Mono`), escritura en *sentence case*, retícula asimétrica con rail izquierdo fijo, placas verticales `4:5` en tonos mate (`sage`, `slate`, `stone`, `charcoal`), esquinas rectas (`border-radius: 0`) y acordeones minimalistas con hairlines.
-- **Animaciones y transiciones:** Conserva el lenguaje de movimiento de [jpescudero.github.io](https://jpescudero.github.io/) — `Astro ClientRouter` con cortina de transición, cursor de retícula cuadrada (`#sq-cursor-frame`), barra de progreso de scroll, revelados enmascarados con GSAP + ScrollTrigger, atracción magnética y lienzos `<canvas>` interactivos.
-- **Contenido científico:** Astro Content Collections en **MDX** con ecuaciones matemáticas nativas (**KaTeX**) y laboratorios interactivos conectados mediante contratos JSON tipados.
+- **Editorial aesthetic:** Inspired by [everyday-needs.com](https://www.everyday-needs.com/) — clean Swiss neo-grotesque typography (`Inter` + `IBM Plex Mono`), sentence-case hierarchy, asymmetric left-rail layout, matte `4:5` specimen plates (`sage`, `slate`, `stone`, `charcoal`), sharp corners (`border-radius: 0`), and minimalist hairline accordions.
+- **Motion & transitions:** Preserves the motion language of [jpescudero.github.io](https://jpescudero.github.io/) — `Astro ClientRouter` with transition curtain, square reticle cursor (`#sq-cursor-frame`), scroll progress hairline, masked GSAP + ScrollTrigger reveals, magnetic attraction, and interactive `<canvas>` plates.
+- **Research content:** Astro Content Collections in **MDX** with native math equations (**KaTeX**) and interactive labs driven by typed JSON contracts.
 
-## Desarrollo local
+## Local Development
 
 ```bash
 npm install
 npm run dev      # http://localhost:4321
-npm run check    # Verificación de TypeScript y Astro
-npm run build    # Compilación estática en ./dist
-npm run preview  # Previsualización de producción
+npm run check    # TypeScript and Astro diagnostics
+npm run build    # Static build into ./dist
+npm run preview  # Production preview
 ```
 
-## Cómo conectar `backtesting-engine` (privado) sin exponerlo
+## Connecting `backtesting-engine` (Private) Without Exposing It
 
-Recomendación para no acabar con cientos de repositorios:
+1. **`jpescudero-markets/backtesting-engine`** *(Private)*: runs verified simulations and exports only aggregated JSON files (`streak-reversal-1m.json`, `portfolio.json`).
+2. **`jpescudero-markets/research-notebooks`** *(Public, single repo)*: stores reproducible notebooks organized by study folder.
+3. **This repository (`jpescudero-markets.github.io`)**: publishes the site on GitHub Pages reading those TypeScript-validated JSON snapshots.
 
-1. **`jpescudero-markets/backtesting-engine`** *(Privado)*: ejecuta simulaciones reales y exporta únicamente archivos JSON agregados (`streak-reversal-1m.json`, `portfolio.json`).
-2. **`jpescudero-markets/research-notebooks`** *(Público, 1 único repo)*: contiene subcarpetas por estudio (`estudios/001-siete-velas-rojas-1m/notebook.ipynb`) con el desarrollo teórico reproducible.
-3. **Este repositorio (`jpescudero-markets.github.io`)**: publica el blog en GitHub Pages leyendo esos JSONs validados con TypeScript.
+> **Transparency note:** `src/data/studies/streak-reversal-1m.json` (`schemaVersion: "2.0.0"`, `"sourceMode": "backtesting-engine"`) contains verified empirical data (2018–2026, 9.07M 1m candles across EUR/USD, S&P 500, and XAU/USD with observed minute-by-minute bid-ask spreads and Darwinex costs).
+>
+> `src/data/portfolio.json` links directly to the live **DARWIN QMO** profile (`https://www.darwinex.com/darwin/QMO`), while the illustrative equity curve remains marked `"sourceMode": "synthetic-demo"` until connected to a scheduled Darwinex API sync or official widget image.
 
-> **Nota de transparencia:** `src/data/studies/streak-reversal-1m.json` (`schemaVersion: "2.0.0"`, `"sourceMode": "backtesting-engine"`) contiene datos empíricos reales verificados (2018–2026, 9,07M de velas 1m en EURUSD, SP500 y XAUUSD con spreads bid-ask observados minuto a minuto y costes Darwinex). `src/data/portfolio.json` permanece marcado como `"sourceMode": "synthetic-demo"` hasta conectar una cuenta real o un DARWIN activo.
+## Embedding DARWIN QMO
 
-## Añadir un nuevo estudio
+Darwinex serves `X-Frame-Options: SAMEORIGIN` on `darwinex.com/darwin/QMO` (blocking third-party `<iframe>` embeds) and shows a CNMV access prompt to unauthenticated retail visitors from Spain. Two supported upgrade paths are built into `src/data/portfolio.json`:
 
-1. Crea `src/content/estudios/<slug>.mdx` siguiendo el esquema de `src/content.config.ts`.
-2. Exporta (opcionalmente) su dataset agregado en `src/data/studies/<slug>.json`.
-3. Enlaza el cuaderno teórico en `notebookUrl`.
+1. **Official Darwinex image widget (quickest):** Generate a Chart or Signature widget image from your logged-in Darwinex dashboard and set `darwin.widgetImageUrl` (and optionally `darwin.widgetDarkImageUrl`).
+2. **Darwinex API sync (recommended):** Add a scheduled GitHub Action using OAuth2 secrets to pull QMO quotes/info from `api.darwinex.com` and update `src/data/portfolio.json` so the native Canvas chart renders live QMO performance in both light and dark themes.
+
+## Adding a New Study
+
+1. Create `src/content/studies/<slug>.mdx` following the schema in `src/content.config.ts`.
+2. Optionally export its aggregated dataset to `src/data/studies/<slug>.json`.
+3. Link the accompanying notebook in `notebookUrl`.

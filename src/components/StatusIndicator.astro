@@ -1,6 +1,6 @@
 ---
 interface Props {
-  status: 'publicado' | 'laboratorio' | 'proximamente';
+  status: 'published' | 'lab' | 'coming-soon';
   subtle?: boolean;
   onLight?: boolean;
 }
@@ -8,16 +8,16 @@ interface Props {
 const { status, subtle = false, onLight = false } = Astro.props;
 
 const meta = {
-  publicado: {
-    label: 'Publicado',
+  published: {
+    label: 'Published',
     dotClass: 'bg-[#7fa885]',
   },
-  laboratorio: {
-    label: 'En laboratorio',
+  lab: {
+    label: 'In lab',
     dotClass: 'bg-[#d4b483]',
   },
-  proximamente: {
-    label: 'Próximamente',
+  'coming-soon': {
+    label: 'Coming soon',
     dotClass: onLight ? 'bg-[#5c5c58]' : 'bg-[#d4d4cf]',
   },
 }[status];

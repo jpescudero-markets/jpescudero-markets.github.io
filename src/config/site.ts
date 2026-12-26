@@ -3,11 +3,11 @@ export const SITE = {
   brandBottom: 'markets',
   name: 'Jorge Pérez Escudero',
   siteUrl: 'https://jpescudero-markets.github.io',
-  title: 'jpescudero markets — Investigación estadística de mercados',
-  headline: 'Estudios estadísticos, microestructura de velas y cartera sistemática',
+  title: 'jpescudero markets — Statistical Market Research',
+  headline: 'Statistical studies, candle microstructure, and systematic portfolio tracking',
   shortBio:
-    'Cuaderno público de investigación cuantitativa aplicada: estudios visuales sobre comportamiento del precio, hipótesis reproducibles y seguimiento transparente de cartera.',
-  location: 'Madrid, España',
+    'Public notebook for applied quantitative research: visual studies on price behavior, reproducible hypotheses, and transparent portfolio tracking.',
+  location: 'Madrid, Spain',
   links: {
     personalSite: 'https://jpescudero.github.io/',
     githubOrg: 'https://github.com/jpescudero-markets',
@@ -15,14 +15,14 @@ export const SITE = {
     notebooksRepo: 'https://github.com/jpescudero-markets/research-notebooks',
     linkedin: 'https://www.linkedin.com/in/jorge-p%C3%A9rez-escudero-62064b69/',
     email: 'jorgeperezescudero@gmail.com',
-    twitter: '', // Rellenar cuando la cuenta esté activa (ej. https://x.com/tu_usuario)
-    instagram: '', // Rellenar cuando la cuenta esté activa (ej. https://instagram.com/tu_usuario)
-    darwinex: '', // Rellenar cuando el DARWIN sea público (ej. https://www.darwinex.com/darwin/XXXX)
+    twitter: '', // Fill in when active (e.g. https://x.com/your_handle)
+    instagram: '', // Fill in when active (e.g. https://instagram.com/your_handle)
+    darwinex: 'https://www.darwinex.com/darwin/QMO',
   },
   nav: [
-    { label: 'Estudios', href: '/estudios' },
-    { label: 'Cartera', href: '/cartera' },
-    { label: 'Darwin', href: '/cartera#darwin' },
-    { label: 'Contacto', href: '/contacto' },
+    { label: 'Studies', href: '/studies' },
+    { label: 'Portfolio', href: '/portfolio' },
+    { label: 'Darwin QMO', href: '/portfolio#darwin' },
+    { label: 'Contact', href: '/contact' },
   ],
 } as const;

@@ -191,7 +191,7 @@ function initPortfolioChart() {
       const p = pts[hoverIdx];
       if (tooltip && p) {
         tooltip.classList.remove('hidden');
-        tooltip.innerHTML = `<strong>${p.date}</strong><br/>Cartera: ${p.equity.toFixed(2)}<br/>Ref.: ${p.benchmark.toFixed(2)}<br/>DD: ${p.drawdownPct.toFixed(2)}%`;
+        tooltip.innerHTML = `<strong>${p.date}</strong><br/>Portfolio: ${p.equity.toFixed(2)}<br/>Bench.: ${p.benchmark.toFixed(2)}<br/>DD: ${p.drawdownPct.toFixed(2)}%`;
       }
       draw();
     }

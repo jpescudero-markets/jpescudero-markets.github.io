@@ -1,0 +1,40 @@
+---
+index: "02"
+title: "First 15-minute opening breakout"
+shortTitle: "Opening range breakout"
+summary: "Directional expansion behavior following initial compression at the regular session open, comparing clean breakouts against false liquidity sweeps."
+tagline: "How much directional energy survives the first impulse of London and New York."
+date: 2026-12-20
+featured: true
+status: "lab"
+dataStatus: "synthetic-demo"
+category: "Openings"
+plateTone: "slate"
+plateKind: "opening-range"
+timeframe: "5m / 15m"
+universe: "NAS100 · DAX40"
+headlineMetric:
+  value: "In progress"
+  label: "lab"
+tags: ["orb", "sessions", "volatility"]
+notebookUrl: "https://github.com/jpescudero-markets/research-notebooks"
+relatedSlugs: ["seven-red-candles-1m", "intraday-volatility-clock", "weekend-gaps"]
+hasInteractiveLab: false
+accordions:
+  - title: "Study status"
+    content: "Editorial template and data contract in preparation. Pending export of the breakout matrix and maximum favorable/adverse excursion (MFE/MAE) statistics from backtesting-engine."
+  - title: "Variables to measure"
+    content: "Relative width of the opening range versus the 20-session ATR, direction of the initial break, double-sweep rate, and average follow-through into the session close."
+---
+
+## Objective
+
+The regular session open concentrates overnight order flow and rapid risk repricing. This study examines whether the relative width of the first 15 minutes anticipates a trending session or a mean-reverting range day.
+
+The normalized initial compression metric will be:
+
+$$
+R_{15} = \frac{\max(H_{0..15}) - \min(L_{0..15})}{\text{ATR}_{20}}
+$$
+
+This entry is already wired into the editorial collection so its interactive visual and verified export can drop in once out-of-sample engine checks finish.

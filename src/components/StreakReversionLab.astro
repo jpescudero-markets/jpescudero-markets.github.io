@@ -13,68 +13,68 @@ const defaultAsset = initialDataset.assets[0];
   <!-- Matte Sage Textured Visual Stage -->
   <div class="plate-surface plate-surface--sage plate-grain p-3.5 sm:p-6 lg:p-7">
     <div class="relative z-10 bg-[#f6f5f1] text-[#2d2e2f]">
-      <!-- Top Bar: 6 Visual Tabs + Explicit Two-Part Toggle (Bruto vs Neto) -->
+      <!-- Top Bar: 6 Visual Tabs + Explicit Two-Part Toggle (Gross vs Net) -->
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfddd6] px-4 py-3 sm:px-5">
-        <div class="flex flex-wrap items-center gap-1 sm:gap-4" role="tablist" aria-label="Vista del laboratorio">
+        <div class="flex flex-wrap items-center gap-1 sm:gap-4" role="tablist" aria-label="Laboratory view">
           <button
             type="button"
             role="tab"
             aria-selected="true"
             data-lab-view="matrix"
-            data-cursor-label="matriz"
+            data-cursor-label="matrix"
             class="lab-tab border-b border-[#2d2e2f] py-1 text-[12px] font-medium text-[#2d2e2f] transition-colors cursor-pointer px-1.5 sm:px-0"
           >
-            Matriz k &times; h
+            Matrix k &times; h
           </button>
           <button
             type="button"
             role="tab"
             aria-selected="false"
             data-lab-view="costs"
-            data-cursor-label="costes"
+            data-cursor-label="costs"
             class="lab-tab border-b border-transparent py-1 text-[12px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-1.5 sm:px-0"
           >
-            I vs II &middot; Costes
+            I vs II &middot; Costs
           </button>
           <button
             type="button"
             role="tab"
             aria-selected="false"
             data-lab-view="years"
-            data-cursor-label="años"
+            data-cursor-label="years"
             class="lab-tab border-b border-transparent py-1 text-[12px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-1.5 sm:px-0"
           >
-            Años (18–26)
+            Years (18–26)
           </button>
           <button
             type="button"
             role="tab"
             aria-selected="false"
             data-lab-view="volatility"
-            data-cursor-label="volatilidad"
+            data-cursor-label="volatility"
             class="lab-tab border-b border-transparent py-1 text-[12px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-1.5 sm:px-0"
           >
-            Volatilidad
+            Volatility
           </button>
           <button
             type="button"
             role="tab"
             aria-selected="false"
             data-lab-view="anatomy"
-            data-cursor-label="cono"
+            data-cursor-label="cone"
             class="lab-tab border-b border-transparent py-1 text-[12px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-1.5 sm:px-0"
           >
-            Cono
+            Cone
           </button>
           <button
             type="button"
             role="tab"
             aria-selected="false"
             data-lab-view="episodes"
-            data-cursor-label="episodios"
+            data-cursor-label="episodes"
             class="lab-tab border-b border-transparent py-1 text-[12px] font-normal text-[#666862] transition-colors hover:text-[#2d2e2f] cursor-pointer px-1.5 sm:px-0"
           >
-            Episodios
+            Episodes
           </button>
         </div>
 
@@ -83,33 +83,33 @@ const defaultAsset = initialDataset.assets[0];
           <button
             type="button"
             data-cost-mode="gross"
-            data-cursor-label="parte I"
+            data-cursor-label="part I"
             class="cost-mode-btn bg-[#2d2e2f] px-2.5 py-1 text-[#f6f5f1] transition-colors cursor-pointer"
           >
-            I &middot; Estadística bruta
+            I &middot; Gross stats
           </button>
           <button
             type="button"
             data-cost-mode="net"
-            data-cursor-label="parte II"
+            data-cursor-label="part II"
             class="cost-mode-btn px-2.5 py-1 text-[#5f615b] transition-colors hover:text-[#2d2e2f] cursor-pointer"
           >
-            II &middot; Neto tras costes
+            II &middot; Net after costs
           </button>
         </div>
       </div>
 
       <!-- Active Filter Breadcrumb Strip inside Plate -->
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e6e4dd] bg-[#f1efe8] px-4 py-2 font-mono text-[10.5px] text-[#555751] sm:px-5">
-        <span id="lab-filter-pill">EUR/USD &middot; 2018–2026 &middot; Todas las volatilidades &middot; k = 7 &middot; +5m</span>
-        <span id="lab-years-consistency" class="text-[#2d2e2f]">0 / 9 años netos &gt; 0</span>
+        <span id="lab-filter-pill">EUR/USD &middot; 2018–2026 &middot; All volatilities &middot; k = 7 &middot; +5m</span>
+        <span id="lab-years-consistency" class="text-[#2d2e2f]">0 / 9 net years &gt; 0</span>
       </div>
 
       <!-- Canvas Stage -->
       <div class="relative h-[390px] w-full sm:h-[450px] lg:h-[475px]">
         <canvas
           id="streak-lab-canvas"
-          aria-label="Laboratorio interactivo 2018-2026 de 5 a 10 velas rojas consecutivas en 1 minuto"
+          aria-label="Interactive 2018-2026 laboratory for 5 to 10 consecutive red 1-minute candles"
           class="block h-full w-full"
         ></canvas>
 
@@ -120,7 +120,7 @@ const defaultAsset = initialDataset.assets[0];
         ></div>
       </div>
 
-      <!-- Episode Replay Sub-Bar (visible only in Episodios tab) -->
+      <!-- Episode Replay Sub-Bar (visible only in Episodes tab) -->
       <div
         id="streak-episodes-bar"
         class="hidden flex-wrap items-center justify-between gap-3 border-t border-[#dfddd6] px-4 py-3 sm:px-5"
@@ -132,34 +132,34 @@ const defaultAsset = initialDataset.assets[0];
           data-cursor-label="replay"
           class="border border-[#2d2e2f] px-3 py-1 text-[11.5px] text-[#2d2e2f] transition-colors hover:bg-[#2d2e2f] hover:text-[#f6f5f1] cursor-pointer"
         >
-          Reproducir vela a vela
+          Replay bar by bar
         </button>
       </div>
 
-      <!-- Bottom Two-Part Telemetry Strip: Parte I (Bruto) vs Parte II (Costes -> Neto) -->
+      <!-- Bottom Two-Part Telemetry Strip: Part I (Gross) vs Part II (Costs -> Net) -->
       <div class="grid grid-cols-2 divide-y divide-[#dfddd6] border-t border-[#dfddd6] sm:grid-cols-5 sm:divide-x sm:divide-y-0">
         <div class="px-3.5 py-3 sm:px-4">
-          <p class="font-mono text-[9.5px] text-[#6a6c66]">Muestra (n)</p>
+          <p class="font-mono text-[9.5px] text-[#6a6c66]">Sample (n)</p>
           <p id="lab-stat-n" class="mt-0.5 text-[14.5px] font-medium text-[#2d2e2f] tabular-nums">—</p>
           <p id="lab-stat-ci" class="font-mono text-[9.5px] text-[#6a6c66] tabular-nums">—</p>
         </div>
         <div class="px-3.5 py-3 sm:px-4">
-          <p class="font-mono text-[9.5px] text-[#6a6c66]">I &middot; P(giro bruto)</p>
+          <p class="font-mono text-[9.5px] text-[#6a6c66]">I &middot; P(gross rev.)</p>
           <p id="lab-stat-prev" class="mt-0.5 text-[14.5px] font-medium text-[#2d2e2f] tabular-nums">—</p>
           <p id="lab-stat-z" class="font-mono text-[9.5px] text-[#6a6c66] tabular-nums">—</p>
         </div>
         <div class="px-3.5 py-3 sm:px-4">
-          <p class="font-mono text-[9.5px] text-[#6a6c66]">I &middot; Media bruta</p>
+          <p class="font-mono text-[9.5px] text-[#6a6c66]">I &middot; Gross mean</p>
           <p id="lab-stat-gross" class="mt-0.5 text-[14.5px] font-medium text-[#2d2e2f] tabular-nums">—</p>
           <p id="lab-stat-med-gross" class="font-mono text-[9.5px] text-[#6a6c66] tabular-nums">—</p>
         </div>
         <div class="px-3.5 py-3 sm:px-4">
-          <p class="font-mono text-[9.5px] text-[#6a6c66]">II &middot; Coste real</p>
+          <p class="font-mono text-[9.5px] text-[#6a6c66]">II &middot; Real cost</p>
           <p id="lab-stat-cost" class="mt-0.5 text-[14.5px] font-medium text-[#8c3d2e] tabular-nums">—</p>
           <p id="lab-stat-cost-split" class="font-mono text-[9.5px] text-[#6a6c66] tabular-nums">—</p>
         </div>
         <div class="col-span-2 bg-[#efede6] px-3.5 py-3 sm:col-span-1 sm:px-4">
-          <p class="font-mono text-[9.5px] text-[#4d4f49]">II &middot; Media NETA</p>
+          <p class="font-mono text-[9.5px] text-[#4d4f49]">II &middot; NET mean</p>
           <p id="lab-stat-net" class="mt-0.5 text-[14.5px] font-semibold text-[#8c3d2e] tabular-nums">—</p>
           <p id="lab-stat-pnet" class="font-mono text-[9.5px] text-[#5c5e58] tabular-nums">—</p>
         </div>
@@ -170,7 +170,7 @@ const defaultAsset = initialDataset.assets[0];
     <div class="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#f3f3f3]/85">
       <p id="lab-caption-asset">{defaultAsset.label} &middot; {defaultAsset.period}</p>
       <p class="font-mono text-[10px]">
-        coste mediano: <span id="lab-caption-spread">{defaultAsset.costModel.medianAllInCostBps.toFixed(2).replace('.', ',')}</span> bps ({defaultAsset.costModel.venue} &middot; spread 1m observado)
+        median cost: <span id="lab-caption-spread">{defaultAsset.costModel.medianAllInCostBps.toFixed(2)}</span> bps ({defaultAsset.costModel.venue} &middot; observed 1m spread)
       </p>
     </div>
   </div>

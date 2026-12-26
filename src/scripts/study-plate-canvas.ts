@@ -80,7 +80,7 @@ function renderStreakReversal(s: PlateState) {
   ctx.textAlign = 'left';
   ctx.fillText('01 / 1m', box.x + box.w * 0.08, box.y + box.h * 0.09);
   ctx.textAlign = 'right';
-  ctx.fillText(hover > 0.3 ? 'p(giro)' : 'k = 7', box.x + box.w * 0.92, box.y + box.h * 0.09);
+  ctx.fillText(hover > 0.3 ? 'p(rev.)' : 'k = 7', box.x + box.w * 0.92, box.y + box.h * 0.09);
 
   // Baseline axis
   ctx.strokeStyle = pal.line;
@@ -164,7 +164,7 @@ function renderStreakReversal(s: PlateState) {
   ctx.fillStyle = pal.ink;
   ctx.font = `${Math.max(8, Math.round(w * 0.027))}px "Inter", sans-serif`;
   ctx.textAlign = 'left';
-  ctx.fillText('Racha bajista → giro', box.x + box.w * 0.08, box.y + box.h * 0.945);
+  ctx.fillText('Bearish streak → turn', box.x + box.w * 0.08, box.y + box.h * 0.945);
 }
 
 function renderOpeningRange(s: PlateState) {
@@ -242,7 +242,7 @@ function renderOpeningRange(s: PlateState) {
   ctx.fillStyle = pal.ink;
   ctx.font = `${Math.max(8, Math.round(w * 0.027))}px "Inter", sans-serif`;
   ctx.textAlign = 'left';
-  ctx.fillText('Rango de apertura', box.x + box.w * 0.08, box.y + box.h * 0.945);
+  ctx.fillText('Opening range', box.x + box.w * 0.08, box.y + box.h * 0.945);
 }
 
 function renderWeekendGap(s: PlateState) {
@@ -257,7 +257,7 @@ function renderWeekendGap(s: PlateState) {
   ctx.textAlign = 'left';
   ctx.fillText('03 / gap', box.x + box.w * 0.08, box.y + box.h * 0.09);
   ctx.textAlign = 'right';
-  ctx.fillText('Vie → Lun', box.x + box.w * 0.92, box.y + box.h * 0.09);
+  ctx.fillText('Fri → Mon', box.x + box.w * 0.92, box.y + box.h * 0.09);
 
   const fridayY = box.y + box.h * 0.64;
   const mondayY = box.y + box.h * 0.34;
@@ -325,7 +325,7 @@ function renderWeekendGap(s: PlateState) {
   ctx.fillStyle = pal.ink;
   ctx.font = `${Math.max(8, Math.round(w * 0.027))}px "Inter", sans-serif`;
   ctx.textAlign = 'left';
-  ctx.fillText('Cierre de huecos semanales', box.x + box.w * 0.08, box.y + box.h * 0.945);
+  ctx.fillText('Weekly gap closure', box.x + box.w * 0.08, box.y + box.h * 0.945);
 }
 
 function renderVolatilityClock(s: PlateState) {
@@ -389,7 +389,7 @@ function renderVolatilityClock(s: PlateState) {
   ctx.fillStyle = pal.ink;
   ctx.font = `${Math.max(8, Math.round(w * 0.027))}px "Inter", sans-serif`;
   ctx.textAlign = 'left';
-  ctx.fillText('Memoria de volatilidad', box.x + box.w * 0.08, box.y + box.h * 0.945);
+  ctx.fillText('Volatility memory', box.x + box.w * 0.08, box.y + box.h * 0.945);
 }
 
 function drawState(s: PlateState) {

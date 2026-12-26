@@ -15,10 +15,10 @@ import {
 import type { StreakReversionDataset } from '@/lib/studies/types';
 
 export async function getStaticPaths() {
-  const estudios = await getCollection('estudios');
-  return estudios.map((study) => ({
+  const studies = await getCollection('studies');
+  return studies.map((study) => ({
     params: { slug: study.id.replace(/\.(md|mdx)$/, '') },
-    props: { study, allStudies: estudios },
+    props: { study, allStudies: studies },
   }));
 }
 
@@ -40,7 +40,7 @@ const relatedStudies = allStudies
   })
   .slice(0, 3);
 
-const formattedDate = data.date.toLocaleDateString('es-ES', {
+const formattedDate = data.date.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
 });
@@ -70,7 +70,7 @@ const initialVerdict =
               <canvas
                 data-study-plate={data.plateKind}
                 data-plate-tone={data.plateTone}
-                aria-label={`Lámina visual de ${data.title}`}
+                aria-label={`Visual plate for ${data.title}`}
                 class="block h-full w-full"
               ></canvas>
             </div>
@@ -81,8 +81,8 @@ const initialVerdict =
       <!-- Right Sticky Editorial Column -->
       <aside class="lg:sticky lg:top-20 lg:self-start" data-hero-fade>
         <div class="flex items-center justify-between gap-3">
-          <a href="/estudios" data-cursor-label="volver" class="text-[12px] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]">
-            {data.category} &middot; Estudio {data.index}
+          <a href="/studies" data-cursor-label="back" class="text-[12px] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]">
+            {data.category} &middot; Study {data.index}
           </a>
           <StatusIndicator status={data.status} subtle />
         </div>
@@ -95,7 +95,7 @@ const initialVerdict =
           isStreakLab && streakDataset && initialVerdict && defaultAsset ? (
             <div id="pdp-verdict-box" class="mt-4 border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="ed-micro uppercase tracking-[0.06em]">Veredicto de alfa</span>
+                <span class="ed-micro uppercase tracking-[0.06em]">Alpha verdict</span>
                 <span
                   id="pdp-verdict-badge"
                   class="border border-[var(--candle-bear)] bg-[var(--candle-bear)]/12 px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--candle-bear)]"
@@ -113,7 +113,7 @@ const initialVerdict =
 
               <div class="mt-3 grid grid-cols-3 divide-x divide-[var(--border)] border-t border-[var(--border)] pt-2.5 font-mono tabular-nums">
                 <div class="pr-2">
-                  <span class="block text-[9.5px] text-[var(--fg-muted)]">I &middot; Bruto</span>
+                  <span class="block text-[9.5px] text-[var(--fg-muted)]">I &middot; Gross</span>
                   <span
                     id="pdp-eq-gross"
                     class="text-[13px] font-medium"
@@ -123,13 +123,13 @@ const initialVerdict =
                   </span>
                 </div>
                 <div class="px-2">
-                  <span class="block text-[9.5px] text-[var(--fg-muted)]">II &middot; Coste</span>
+                  <span class="block text-[9.5px] text-[var(--fg-muted)]">II &middot; Cost</span>
                   <span id="pdp-eq-cost" class="text-[13px] font-medium text-[var(--candle-bear)]">
                     &minus;{formatUnsignedBps(initialVerdict.costBps, 2)}
                   </span>
                 </div>
                 <div class="pl-2">
-                  <span class="block text-[9.5px] text-[var(--fg-muted)]">Neto real</span>
+                  <span class="block text-[9.5px] text-[var(--fg-muted)]">Real net</span>
                   <span
                     id="pdp-eq-net"
                     class="text-[13px] font-semibold"
@@ -166,11 +166,11 @@ const initialVerdict =
               <!-- 1. Asset selector -->
               <div>
                 <div class="mb-1.5 flex items-baseline justify-between">
-                  <span class="text-[11.5px] text-[var(--fg-muted)]">Activo (9,07M velas 1m · 2018–2026)</span>
+                  <span class="text-[11.5px] text-[var(--fg-muted)]">Asset (9.07M 1m bars &middot; 2018–2026)</span>
                   <span id="pdp-asset-audit-tag" class="font-mono text-[10px] text-[var(--fg-muted)]">
                     {defaultAsset
-                      ? `Bruto sig: ${defaultAsset.overallAudit.grossSignificantCells}/${defaultAsset.overallAudit.testedCells} · Neto: ${defaultAsset.overallAudit.netVerifiedCells}/${defaultAsset.overallAudit.testedCells}`
-                      : '0/30 celdas netas'}
+                      ? `Gross sig: ${defaultAsset.overallAudit.grossSignificantCells}/${defaultAsset.overallAudit.testedCells} · Net: ${defaultAsset.overallAudit.netVerifiedCells}/${defaultAsset.overallAudit.testedCells}`
+                      : '0/30 net cells'}
                   </span>
                 </div>
                 <div class="grid grid-cols-3 gap-1.5">
@@ -178,7 +178,7 @@ const initialVerdict =
                     <button
                       type="button"
                       data-asset-idx={idx}
-                      data-cursor-label="activo"
+                      data-cursor-label="asset"
                       class:list={[
                         'cursor-pointer border py-1.5 font-mono text-[11px] transition-colors',
                         idx === 0
@@ -194,32 +194,32 @@ const initialVerdict =
 
               <!-- 2. Two-Part Mode Selector -->
               <div>
-                <p class="mb-1.5 text-[11.5px] text-[var(--fg-muted)]">Parte del estudio en pantalla</p>
+                <p class="mb-1.5 text-[11.5px] text-[var(--fg-muted)]">Study view mode</p>
                 <div class="grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
                     data-cost-mode="gross"
-                    data-cursor-label="estadística"
+                    data-cursor-label="stats"
                     class="cost-mode-pdp cursor-pointer border border-[var(--border-strong)] bg-[var(--bg-subtle)] py-1.5 font-mono text-[11px] text-[var(--fg)] transition-colors"
                   >
-                    I &middot; Estadística pura
+                    I &middot; Pure statistics
                   </button>
                   <button
                     type="button"
                     data-cost-mode="net"
-                    data-cursor-label="costes"
+                    data-cursor-label="costs"
                     class="cost-mode-pdp cursor-pointer border border-[var(--border)] py-1.5 font-mono text-[11px] text-[var(--fg-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
                   >
-                    II &middot; Impacto costes
+                    II &middot; Cost impact
                   </button>
                 </div>
               </div>
 
-              <!-- 3. Streak k Slider (5..10 + botón 5+) -->
+              <!-- 3. Streak k Slider (5..10 + 5+ button) -->
               <div class="border-t border-[var(--border)] pt-3">
                 <div class="mb-1 flex items-center justify-between gap-2">
                   <label for="pdp-streak-slider" class="text-[12px] text-[var(--fg)]">
-                    Velas rojas seguidas (k)
+                    Consecutive red candles (k)
                   </label>
                   <div class="flex items-center gap-2">
                     <span id="pdp-streak-value" class="font-mono text-[12.5px] font-medium text-[var(--fg)] tabular-nums">
@@ -228,7 +228,7 @@ const initialVerdict =
                     <button
                       type="button"
                       id="pdp-streak-pooled-btn"
-                      data-cursor-label="5 o más"
+                      data-cursor-label="5 or more"
                       class="cursor-pointer border border-[var(--border)] px-2 py-0.5 font-mono text-[10px] text-[var(--fg-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
                     >
                       5+ (&ge;5)
@@ -253,7 +253,7 @@ const initialVerdict =
               <div class="border-t border-[var(--border)] pt-3">
                 <div class="mb-1 flex items-center justify-between">
                   <label for="pdp-horizon-slider" class="text-[12px] text-[var(--fg)]">
-                    Horizonte de salida (+h)
+                    Exit horizon (+h)
                   </label>
                   <span id="pdp-horizon-value" class="font-mono text-[12.5px] font-medium text-[var(--fg)] tabular-nums">
                     +5m
@@ -275,23 +275,23 @@ const initialVerdict =
                 </div>
               </div>
 
-              <!-- 5. Year Slider (Todo 2018-2026 + 2018..2026) -->
+              <!-- 5. Year Slider (All 2018-2026 + 2018..2026) -->
               <div class="border-t border-[var(--border)] pt-3">
                 <div class="mb-1 flex items-center justify-between gap-2">
                   <label for="pdp-year-slider" class="text-[12px] text-[var(--fg)]">
-                    Desglose por año
+                    Breakdown by year
                   </label>
                   <div class="flex items-center gap-2">
                     <span id="pdp-year-value" class="font-mono text-[12px] font-medium text-[var(--fg)] tabular-nums">
-                      Todo (2018–2026)
+                      All (2018–2026)
                     </span>
                     <button
                       type="button"
                       id="pdp-year-all-btn"
-                      data-cursor-label="todo"
+                      data-cursor-label="all"
                       class="cursor-pointer border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--fg)] transition-colors"
                     >
-                      Todo
+                      All
                     </button>
                   </div>
                 </div>
@@ -305,19 +305,19 @@ const initialVerdict =
                   class="w-full accent-[var(--accent)] cursor-pointer"
                 />
                 <div id="pdp-year-ticks" class="mt-0.5 flex justify-between font-mono text-[9px] text-[var(--fg-muted)]">
-                  <span>Todo</span>
+                  <span>All</span>
                   <span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span>
                 </div>
               </div>
 
-              <!-- 6. Volatility Regime Slider (Todas, Baja, Media, Alta, Extrema) -->
+              <!-- 6. Volatility Regime Slider (All, Low, Mid, High, Extreme) -->
               <div class="border-t border-[var(--border)] pt-3">
                 <div class="mb-1 flex items-center justify-between gap-2">
                   <label for="pdp-vol-slider" class="text-[12px] text-[var(--fg)]">
-                    Régimen de volatilidad (30m)
+                    Volatility regime (30m)
                   </label>
                   <span id="pdp-vol-value" class="font-mono text-[11.5px] font-medium text-[var(--fg)] tabular-nums">
-                    Todas
+                    All
                   </span>
                 </div>
                 <input
@@ -330,14 +330,14 @@ const initialVerdict =
                   class="w-full accent-[var(--accent)] cursor-pointer"
                 />
                 <div class="mt-0.5 flex justify-between font-mono text-[9.5px] text-[var(--fg-muted)]">
-                  <span>Todas</span>
-                  <span>Baja</span>
-                  <span>Media</span>
-                  <span>Alta</span>
-                  <span>Extrema</span>
+                  <span>All</span>
+                  <span>Low</span>
+                  <span>Mid</span>
+                  <span>High</span>
+                  <span>Extreme</span>
                 </div>
                 <p id="pdp-vol-meta" class="mt-1 font-mono text-[10px] text-[var(--fg-muted)]">
-                  Rango mediano 1m: — bps &middot; Spread mediano: — bps
+                  Median 1m range: — bps &middot; Observed spread: — bps
                 </p>
               </div>
             </div>
@@ -346,15 +346,15 @@ const initialVerdict =
 
         <!-- Secondary Methodology Jump -->
         <div class="mt-5 flex flex-col gap-2">
-          <a href="#teoria" data-cursor-label="teoría" class="btn-secondary w-full">
-            <span>Leer metodología en 2 partes y ecuaciones</span>
+          <a href="#methodology" data-cursor-label="theory" class="btn-secondary w-full">
+            <span>Read two-part methodology &amp; equations</span>
           </a>
         </div>
 
         <p class="mt-3 text-[11px] leading-[1.55] text-[var(--fg-muted)]">
-          {data.dataStatus === 'demo-sintetica'
-            ? 'Nota: se muestran datos sintéticos calibrados para validar la estructura.'
-            : `Datos 1m verificados exportados por backtesting-engine (2018–2026) · ${formattedDate}.`}
+          {data.dataStatus === 'synthetic-demo'
+            ? 'Note: calibrated synthetic data are shown while the layout is validated.'
+            : `Verified 1m data exported from backtesting-engine (2018–2026) · ${formattedDate}.`}
         </p>
 
         {data.accordions.length > 0 && (
@@ -368,26 +368,26 @@ const initialVerdict =
     </div>
 
     <!-- Below the Fold: Breadcrumb + Narrative Prose + KaTeX -->
-    <div id="teoria" class="mt-16 border-t border-[var(--border)] pt-12 scroll-mt-24 lg:mt-24 lg:grid lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8">
+    <div id="methodology" class="mt-16 border-t border-[var(--border)] pt-12 scroll-mt-24 lg:mt-24 lg:grid lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8">
       <div class="mb-8 lg:mb-0">
-        <nav aria-label="Ruta" class="text-[12px] text-[var(--fg-muted)]">
-          <a href="/" class="hover:text-[var(--fg)]">Inicio</a>
+        <nav aria-label="Breadcrumb" class="text-[12px] text-[var(--fg-muted)]">
+          <a href="/" class="hover:text-[var(--fg)]">Home</a>
           <span class="mx-1.5">/</span>
-          <a href="/estudios" class="hover:text-[var(--fg)]">Estudios</a>
+          <a href="/studies" class="hover:text-[var(--fg)]">Studies</a>
         </nav>
 
         <dl class="mt-8 space-y-3 text-[12px] text-[var(--fg-muted)]">
           <div>
-            <dt class="ed-micro">Temporalidad</dt>
+            <dt class="ed-micro">Timeframe</dt>
             <dd class="mt-0.5 text-[var(--fg)]">{data.timeframe}</dd>
           </div>
           <div>
-            <dt class="ed-micro">Universo</dt>
+            <dt class="ed-micro">Universe</dt>
             <dd class="mt-0.5 text-[var(--fg)]">{data.universe}</dd>
           </div>
           <div>
-            <dt class="ed-micro">{isStreakLab ? 'Muestra' : 'Fecha'}</dt>
-            <dd class="mt-0.5 text-[var(--fg)]">{isStreakLab ? '2018–2026 (9,07M velas)' : formattedDate}</dd>
+            <dt class="ed-micro">{isStreakLab ? 'Sample' : 'Date'}</dt>
+            <dd class="mt-0.5 text-[var(--fg)]">{isStreakLab ? '2018–2026 (9.07M bars)' : formattedDate}</dd>
           </div>
         </dl>
       </div>
@@ -406,9 +406,9 @@ const initialVerdict =
     <!-- Related Studies 3-Column Strip -->
     <section class="mt-24 border-t border-[var(--border)] pt-14">
       <div class="mb-10 flex items-baseline justify-between gap-4">
-        <h2 class="ed-h2 text-[var(--fg)]">Otros estudios relacionados</h2>
-        <a href="/estudios" class="ed-link text-[12.5px] text-[var(--fg-muted)] hover:text-[var(--fg)]">
-          Ver todos &rarr;
+        <h2 class="ed-h2 text-[var(--fg)]">Related studies</h2>
+        <a href="/studies" class="ed-link text-[12.5px] text-[var(--fg-muted)] hover:text-[var(--fg)]">
+          View all &rarr;
         </a>
       </div>
 

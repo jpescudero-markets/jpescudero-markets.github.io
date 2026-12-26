@@ -29,7 +29,7 @@
 :root {
   color-scheme: light;
 
-  /* Light Mode (Galería — everyday-needs.com core) */
+  /* Light Mode (Gallery — everyday-needs.com core) */
   --bg: #f3f3f3;
   --bg-elevated: #f9f9f8;
   --bg-subtle: #e9e9e6;
@@ -60,7 +60,7 @@
 html.dark {
   color-scheme: dark;
 
-  /* Dark Mode (Salvia Oscura — editorial botanical night) */
+  /* Dark Mode (Dark Sage — editorial botanical night) */
   --bg: #1d221f;
   --bg-elevated: #242a26;
   --bg-subtle: #2e3631;

@@ -16,31 +16,31 @@ const DEFAULT_THRESHOLDS = {
 };
 
 export function formatPct(ratio: number, decimals = 1): string {
-  return `${(ratio * 100).toFixed(decimals).replace('.', ',')} %`;
+  return `${(ratio * 100).toFixed(decimals)}%`;
 }
 
 export function formatPp(deltaRatio: number, decimals = 1): string {
   const val = deltaRatio * 100;
   const sign = val > 0 ? '+' : '';
-  return `${sign}${val.toFixed(decimals).replace('.', ',')} pp`;
+  return `${sign}${val.toFixed(decimals)} pp`;
 }
 
 export function formatBps(bps: number, decimals = 2): string {
   const sign = bps > 0 ? '+' : '';
-  return `${sign}${bps.toFixed(decimals).replace('.', ',')} bps`;
+  return `${sign}${bps.toFixed(decimals)} bps`;
 }
 
 export function formatUnsignedBps(bps: number, decimals = 2): string {
-  return `${bps.toFixed(decimals).replace('.', ',')} bps`;
+  return `${bps.toFixed(decimals)} bps`;
 }
 
 export function formatSignedNum(val: number, decimals = 2): string {
   const sign = val > 0 ? '+' : '';
-  return `${sign}${val.toFixed(decimals).replace('.', ',')}`;
+  return `${sign}${val.toFixed(decimals)}`;
 }
 
 export function formatInt(n: number): string {
-  return n.toLocaleString('es-ES');
+  return n.toLocaleString('en-US');
 }
 
 export function inflateRow(row: number[]): StreakHorizonStats {
@@ -150,9 +150,9 @@ export function evaluateLiveAlphaVerdict(
   if (st.n < thresholds.minSampleSize) {
     return {
       status: 'muestra-insuficiente',
-      badgeText: 'MUESTRA PEQUEÑA',
-      headline: `Muestra insuficiente (n = ${formatInt(st.n)})`,
-      explanation: `Este subfiltro tiene menos de ${thresholds.minSampleSize} ocurrencias. Amplía el año a 2018–2026 o reduce k para evaluar significancia.`,
+      badgeText: 'SMALL SAMPLE',
+      headline: `Insufficient sample size (n = ${formatInt(st.n)})`,
+      explanation: `This slice contains fewer than ${thresholds.minSampleSize} occurrences. Expand the year range to 2018–2026 or lower k to assess significance.`,
       grossBps,
       costBps,
       spreadBps: st.spreadCostBps,
@@ -172,9 +172,9 @@ export function evaluateLiveAlphaVerdict(
   ) {
     return {
       status: 'alfa-neto-verificado',
-      badgeText: 'ALFA NETO VERIFICADO',
-      headline: 'Sobrevive a los costes reales de ejecución',
-      explanation: `Expectativa neta positiva (${formatBps(netBps)}) con t = ${formatSignedNum(st.tStatNet)} y ${positiveNetYears}/${activeYears} años en verde tras pagar ${formatUnsignedBps(costBps)} de coste real.`,
+      badgeText: 'VERIFIED NET ALPHA',
+      headline: 'Survives realistic execution costs',
+      explanation: `Positive net expectancy (${formatBps(netBps)}) with t = ${formatSignedNum(st.tStatNet)} and ${positiveNetYears}/${activeYears} positive years after paying ${formatUnsignedBps(costBps)} in real costs.`,
       grossBps,
       costBps,
       spreadBps: st.spreadCostBps,
@@ -189,9 +189,9 @@ export function evaluateLiveAlphaVerdict(
   if (netBps > 0) {
     return {
       status: 'alfa-neto-marginal',
-      badgeText: 'ALFA MARGINAL · INESTABLE',
-      headline: 'Media neta positiva, pero sin robustez estadística',
-      explanation: `Quedan ${formatBps(netBps)} tras costes (${formatUnsignedBps(costBps)}), pero t = ${formatSignedNum(st.tStatNet)} (< 1,96) o depende de pocos años (${positiveNetYears}/${activeYears} años netos > 0).`,
+      badgeText: 'MARGINAL · UNSTABLE',
+      headline: 'Positive net mean, but lacks statistical robustness',
+      explanation: `${formatBps(netBps)} remain after costs (${formatUnsignedBps(costBps)}), but t = ${formatSignedNum(st.tStatNet)} (< 1.96) or performance concentrates in too few years (${positiveNetYears}/${activeYears} net years > 0).`,
       grossBps,
       costBps,
       spreadBps: st.spreadCostBps,
@@ -204,12 +204,12 @@ export function evaluateLiveAlphaVerdict(
   }
 
   if (grossBps > 0 && (st.zScore >= thresholds.zThreshold || st.tStatGross >= thresholds.tThreshold)) {
-    const pctTxt = costEatenPct !== null ? `${Math.round(costEatenPct).toLocaleString('es-ES')} %` : '>100 %';
+    const pctTxt = costEatenPct !== null ? `${Math.round(costEatenPct).toLocaleString('en-US')}%` : '>100%';
     return {
       status: 'anulado-por-costes',
-      badgeText: 'SIN ALFA · COMIDO POR COSTES',
-      headline: 'Sí hay rebote estadístico, pero los costes lo destruyen',
-      explanation: `El precio rebota ${formatBps(grossBps)} (z = ${formatSignedNum(st.zScore)}), pero ejecutar cuesta ${formatUnsignedBps(costBps)} (${pctTxt} de la ventaja bruta), dejando ${formatBps(netBps)} netos.`,
+      badgeText: 'NO ALPHA · ERASED BY COSTS',
+      headline: 'Statistical bounce exists, but costs erase it',
+      explanation: `Price bounces ${formatBps(grossBps)} (z = ${formatSignedNum(st.zScore)}), but execution costs ${formatUnsignedBps(costBps)} (${pctTxt} of gross edge), leaving ${formatBps(netBps)} net.`,
       grossBps,
       costBps,
       spreadBps: st.spreadCostBps,
@@ -223,12 +223,12 @@ export function evaluateLiveAlphaVerdict(
 
   return {
     status: 'sin-alfa',
-    badgeText: 'SIN ALFA',
-    headline: grossBps < -0.05 ? 'Continuación bajista + fricción de costes' : 'Ruido estadístico sin ventaja operable',
+    badgeText: 'NO ALPHA',
+    headline: grossBps < -0.05 ? 'Bearish continuation plus cost drag' : 'Statistical noise without tradable edge',
     explanation:
       grossBps < -0.05
-        ? `Lejos de girar al alza, el precio sigue cayendo de media (${formatBps(grossBps)} brutos) y suma ${formatUnsignedBps(costBps)} de coste (${formatBps(netBps)} netos).`
-        : `El movimiento bruto (${formatBps(grossBps)}, z = ${formatSignedNum(st.zScore)}) no se distingue del azar y tras costes cae a ${formatBps(netBps)}.`,
+        ? `Rather than reversing higher, price keeps falling on average (${formatBps(grossBps)} gross) and incurs ${formatUnsignedBps(costBps)} in costs (${formatBps(netBps)} net).`
+        : `The gross move (${formatBps(grossBps)}, z = ${formatSignedNum(st.zScore)}) is indistinguishable from noise and falls to ${formatBps(netBps)} after costs.`,
     grossBps,
     costBps,
     spreadBps: st.spreadCostBps,

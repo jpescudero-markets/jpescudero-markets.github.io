@@ -1,0 +1,191 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AccordionItem from '@/components/AccordionItem.astro';
+import DarwinCard from '@/components/DarwinCard.astro';
+import PortfolioEquityChart from '@/components/PortfolioEquityChart.astro';
+import { SITE } from '@/config/site';
+import portfolioData from '@/data/portfolio.json';
+import type { PortfolioSnapshot } from '@/lib/studies/types';
+
+const snapshot = portfolioData as PortfolioSnapshot;
+const { summary, darwin, allocation, positions } = snapshot;
+
+const metrics = [
+  { label: 'Cumulative return', value: `+${summary.totalReturnPct.toFixed(2)}%` },
+  { label: 'Max drawdown', value: `${summary.maxDrawdownPct.toFixed(2)}%` },
+  { label: 'Annualized Sharpe', value: summary.sharpeRatio.toFixed(2) },
+  { label: 'Annual volatility', value: `${summary.annualVolPct.toFixed(1)}%` },
+  { label: 'Profit factor', value: summary.profitFactor.toFixed(2) },
+  { label: 'Positive days', value: `${summary.winRatePct.toFixed(1)}%` },
+];
+---
+
+<BaseLayout
+  title={`Portfolio & DARWIN ${darwin.ticker ?? ''} — ${SITE.brandTop} ${SITE.brandBottom}`}
+  description="Live DARWIN QMO link, embed integration architecture, and illustrative systematic portfolio metrics."
+>
+  <section class="mx-auto w-full max-w-[1440px] px-4 pt-14 sm:px-8 lg:px-14 lg:pt-16">
+    <!-- Header -->
+    <div class="flex flex-col justify-between gap-6 border-b border-[var(--border)] pb-10 sm:flex-row sm:items-end" data-hero-fade>
+      <div>
+        <div class="mb-3 inline-flex items-center gap-2 font-mono text-[10.5px] text-[var(--fg-muted)]">
+          <span class="inline-block h-1.5 w-1.5 rounded-full bg-[#c99e63]" aria-hidden="true"></span>
+          <span>Live DARWIN QMO profile &middot; Demo snapshot for the illustrative curve</span>
+        </div>
+        <h1 class="ed-h1 text-[var(--fg)]">Portfolio &amp; metrics</h1>
+      </div>
+      <p class="max-w-md text-[13px] leading-[1.68] text-[var(--fg-muted)] sm:text-right">
+        {snapshot.disclaimer}
+      </p>
+    </div>
+
+    <!-- Main Asymmetric Grid -->
+    <div class="mt-10 grid gap-10 lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-8">
+      <!-- Sticky Left Rail -->
+      <aside class="lg:sticky lg:top-24 lg:self-start" data-hero-fade>
+        <p class="ed-micro">Updated</p>
+        <p class="mt-1 font-mono text-[12px] text-[var(--fg)]">{snapshot.updatedAt}</p>
+
+        <nav aria-label="Portfolio sections" class="mt-8 flex flex-col items-start gap-2.5 border-t border-[var(--border)] pt-5 text-[12.5px] text-[var(--fg-muted)]">
+          <a href="#darwin" class="ed-link hover:text-[var(--fg)]">DARWIN QMO</a>
+          <a href="#curve" class="ed-link hover:text-[var(--fg)]">Curve &amp; drawdown</a>
+          <a href="#allocation" class="ed-link hover:text-[var(--fg)]">Allocation</a>
+          <a href="#positions" class="ed-link hover:text-[var(--fg)]">Exposure</a>
+        </nav>
+
+        <p class="mt-8 border-t border-[var(--border)] pt-5 text-[11.5px] leading-[1.6] text-[var(--fg-muted)]">
+          Current demo source: <code class="font-mono text-[10.5px] text-[var(--fg)]">src/data/portfolio.json</code>. Ready for a scheduled Darwinex API workflow or official widget image.
+        </p>
+      </aside>
+
+      <div class="space-y-20">
+        <!-- Dedicated Live DARWIN QMO Slot (prominent, above synthetic demo data) -->
+        <section id="darwin" class="scroll-mt-24" data-reveal>
+          <DarwinCard darwin={darwin} />
+
+          <div class="mt-6">
+            <AccordionItem
+              title="Why QMO is linked directly instead of an iframe (and how to embed live metrics)"
+              content="Darwinex serves X-Frame-Options: SAMEORIGIN on darwinex.com/darwin/QMO, so browsers block raw iframe embeds outright. In addition, unauthenticated retail visitors from Spain see a CNMV regulatory access prompt on that page. Two clean upgrade paths are supported right here: (1) generate an official Darwinex Chart or Signature widget image from your logged-in dashboard and set darwin.widgetImageUrl (and optional widgetDarkImageUrl) in src/data/portfolio.json; or (2) add a scheduled GitHub Action using Darwinex OAuth2 API secrets to sync QMO quotes and D-Score into src/data/portfolio.json so the native Canvas chart renders live data in both light and dark themes."
+            />
+          </div>
+
+          <!-- 4-Step Roadmap -->
+          <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { step: '01', title: 'Statistical study', desc: 'Hypothesis, exact definitions, and confidence intervals.', active: false },
+              { step: '02', title: 'Realistic backtest', desc: 'Simulation with real spreads, slippage, and out-of-sample splits.', active: false },
+              { step: '03', title: 'Incubation & risk', desc: 'Forward monitoring before scaling systematic exposure.', active: false },
+              { step: '04', title: 'Live DARWIN (QMO)', desc: 'Public Darwinex ticker linked directly; API sync slot ready.', active: true },
+            ].map((item) => (
+              <div class:list={['border-t pt-4', item.active ? 'border-[var(--accent)]' : 'border-[var(--border)]']}>
+                <p class="ed-micro flex items-center gap-2">
+                  <span>{item.step}</span>
+                  {item.active && (
+                    <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  )}
+                </p>
+                <p class="mt-2 text-[13.5px] font-medium text-[var(--fg)]">{item.title}</p>
+                <p class="mt-1.5 text-[12.5px] leading-[1.6] text-[var(--fg-muted)]">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- Metrics Strip + Interactive Chart (clearly marked as demo) -->
+        <section id="curve" class="scroll-mt-24 border-t border-[var(--border)] pt-12" data-reveal>
+          <div class="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 class="ed-h2 text-[var(--fg)]">Illustrative portfolio curve</h2>
+            <span class="ed-micro">synthetic demo &middot; not QMO</span>
+          </div>
+
+          <dl class="mb-8 grid grid-cols-2 gap-x-6 gap-y-6 border-b border-[var(--border)] pb-8 sm:grid-cols-3 xl:grid-cols-6 tabular-nums">
+            {metrics.map((m) => (
+              <div>
+                <dt class="ed-micro">{m.label}</dt>
+                <dd class="mt-1.5 text-[20px] font-normal text-[var(--fg)]">{m.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <PortfolioEquityChart snapshot={snapshot} />
+        </section>
+
+        <!-- Allocation Editorial Hairline Bars -->
+        <section id="allocation" class="scroll-mt-24 border-t border-[var(--border)] pt-12" data-reveal>
+          <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 class="ed-h2 text-[var(--fg)]">Allocation by sleeve</h2>
+            <span class="ed-micro">synthetic demo</span>
+          </div>
+          <div class="mt-8 space-y-6">
+            {allocation.map((item) => (
+              <div class="grid gap-2 sm:grid-cols-[240px_minmax(0,1fr)_64px] sm:items-center sm:gap-6">
+                <div>
+                  <p class="text-[13.5px] text-[var(--fg)]">{item.bucket}</p>
+                  <p class="text-[11.5px] text-[var(--fg-muted)]">{item.note}</p>
+                </div>
+                <div class="h-1.5 w-full bg-[var(--bg-subtle)]">
+                  <div
+                    class="h-full bg-[var(--accent)] transition-all duration-700"
+                    style={`width: ${item.weightPct}%;`}
+                  ></div>
+                </div>
+                <p class="text-right font-mono text-[12px] text-[var(--fg)] tabular-nums">
+                  {item.weightPct}%
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- Open Positions Minimal Table -->
+        <section id="positions" class="scroll-mt-24 border-t border-[var(--border)] pt-12" data-reveal>
+          <div class="mb-6 flex items-baseline justify-between gap-4">
+            <h2 class="ed-h2 text-[var(--fg)]">Illustrative exposure</h2>
+            <span class="ed-micro">demo &middot; {snapshot.currency}</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[540px] border-collapse text-left text-[13px] tabular-nums">
+              <thead>
+                <tr class="border-b border-[var(--border-strong)] text-[11px] font-medium text-[var(--fg-muted)]">
+                  <th class="py-3 pr-4 font-medium">Asset</th>
+                  <th class="py-3 pr-4 font-medium">Side</th>
+                  <th class="py-3 pr-4 font-medium">Weight</th>
+                  <th class="py-3 pr-4 font-medium">Entry</th>
+                  <th class="py-3 pr-4 font-medium">Current</th>
+                  <th class="py-3 pr-4 font-medium">Result</th>
+                  <th class="py-3 font-medium">Horizon</th>
+                </tr>
+              </thead>
+              <tbody>
+                {positions.map((pos) => (
+                  <tr class="border-b border-[var(--border)] transition-colors hover:bg-[var(--bg-elevated)]">
+                    <td class="py-3.5 pr-4 font-mono text-[12px] text-[var(--fg)]">{pos.symbol}</td>
+                    <td class="py-3.5 pr-4 text-[var(--fg-secondary)]">{pos.side}</td>
+                    <td class="py-3.5 pr-4 font-mono text-[12px] text-[var(--fg-secondary)]">{pos.weightPct.toFixed(1)}%</td>
+                    <td class="py-3.5 pr-4 font-mono text-[12px] text-[var(--fg-muted)]">{pos.entry}</td>
+                    <td class="py-3.5 pr-4 font-mono text-[12px] text-[var(--fg-muted)]">{pos.current}</td>
+                    <td
+                      class:list={[
+                        'py-3.5 pr-4 font-mono text-[12px]',
+                        pos.pnlPct > 0
+                          ? 'text-[var(--candle-bull)]'
+                          : pos.pnlPct < 0
+                            ? 'text-[var(--candle-bear)]'
+                            : 'text-[var(--fg-muted)]',
+                      ]}
+                    >
+                      {pos.pnlPct > 0 ? '+' : ''}{pos.pnlPct.toFixed(2)}%
+                    </td>
+                    <td class="py-3.5 text-[12px] text-[var(--fg-muted)]">{pos.horizon}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

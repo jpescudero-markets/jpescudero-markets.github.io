@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import StatusIndicator from '@/components/StatusIndicator.astro';
 
 interface Props {
-  study: CollectionEntry<'estudios'>;
+  study: CollectionEntry<'studies'>;
   compact?: boolean;
 }
 
@@ -22,9 +22,9 @@ const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-gra
 >
   <!-- 4:5 Portrait Gallery Plate (Everyday Needs proportions, zero border-radius, zero drop shadow) -->
   <a
-    href={`/estudios/${slug}`}
+    href={`/studies/${slug}`}
     data-cursor="card"
-    data-cursor-label={data.hasInteractiveLab ? 'explorar' : 'leer'}
+    data-cursor-label={data.hasInteractiveLab ? 'explore' : 'read'}
     class:list={[
       'plate-reticle block aspect-[4/5] w-full overflow-hidden transition-transform duration-500 ease-out',
       plateToneClass,
@@ -33,7 +33,7 @@ const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-gra
     <canvas
       data-study-plate={data.plateKind}
       data-plate-tone={data.plateTone}
-      aria-label={`Visualización interactiva para ${data.title}`}
+      aria-label={`Interactive visualization for ${data.title}`}
       class="block h-full w-full"
     ></canvas>
 
@@ -51,7 +51,7 @@ const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-gra
     </div>
   </a>
 
-  <!-- Quiet Below-Plate Editorial Caption (mirrors Everyday Needs product cards) -->
+  <!-- Quiet Below-Plate Editorial Caption -->
   <div class="mt-4 flex flex-col gap-1.5">
     <div class="flex items-baseline justify-between gap-3">
       <p class="ed-caption">{data.category}</p>
@@ -59,7 +59,7 @@ const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-gra
     </div>
 
     <h3 class:list={['font-normal text-[var(--fg)] transition-colors group-hover:text-[var(--accent)]', compact ? 'text-[14px] leading-snug' : 'text-[15.5px] leading-[1.38]']}>
-      <a href={`/estudios/${slug}`} data-cursor-label="abrir" class="ed-link">
+      <a href={`/studies/${slug}`} data-cursor-label="open" class="ed-link">
         {data.shortTitle}
       </a>
     </h3>
@@ -69,7 +69,7 @@ const plateToneClass = `plate-surface plate-surface--${data.plateTone} plate-gra
         {data.headlineMetric.value}
         <span class="ml-1 text-[11px] opacity-80">{data.headlineMetric.label}</span>
       </p>
-      {data.dataStatus === 'demo-sintetica' && (
+      {data.dataStatus === 'synthetic-demo' && (
         <span class="shrink-0 font-mono text-[9.5px] tracking-[0.04em] text-[var(--fg-muted)] opacity-75">
           demo
         </span>

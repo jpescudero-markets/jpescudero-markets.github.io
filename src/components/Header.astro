@@ -25,7 +25,7 @@ function isActive(href: string): boolean {
 
     <!-- Right ~75% Zone: Quiet Single-Row Navigation -->
     <div class="flex items-center justify-end gap-4 sm:gap-8">
-      <nav aria-label="Navegación principal" class="hidden items-center gap-7 md:flex">
+      <nav aria-label="Main navigation" class="hidden items-center gap-7 md:flex">
         {
           SITE.nav.map((item) => {
             const active = isActive(item.href);
@@ -33,7 +33,7 @@ function isActive(href: string): boolean {
               <a
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                data-cursor-label="ir"
+                data-cursor-label="go"
                 class:list={[
                   'ed-link whitespace-nowrap text-[13px] font-normal transition-colors duration-250',
                   active ? 'text-[var(--fg)]' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]',
@@ -66,11 +66,11 @@ function isActive(href: string): boolean {
         <button
           type="button"
           id="mobile-menu-btn"
-          aria-label="Abrir menú de navegación"
+          aria-label="Toggle navigation menu"
           aria-expanded="false"
           class="inline-flex h-8 items-center gap-1.5 border border-[var(--border-strong)] px-3 text-[12px] text-[var(--fg)] md:hidden cursor-pointer"
         >
-          <span>Menú</span>
+          <span>Menu</span>
         </button>
       </div>
     </div>
@@ -79,7 +79,7 @@ function isActive(href: string): boolean {
   <!-- Mobile Navigation Drawer -->
   <nav
     id="mobile-menu"
-    aria-label="Menú móvil"
+    aria-label="Mobile menu"
     class="hidden border-t border-[var(--border)] bg-[var(--bg)] px-4 py-3 md:hidden"
   >
     <div class="flex flex-col">

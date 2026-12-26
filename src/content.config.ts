@@ -2,8 +2,8 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const estudios = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/estudios' }),
+const studies = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/studies' }),
   schema: z.object({
     index: z.string(),
     title: z.string(),
@@ -12,9 +12,9 @@ const estudios = defineCollection({
     tagline: z.string(),
     date: z.coerce.date(),
     featured: z.boolean().default(false),
-    status: z.enum(['publicado', 'laboratorio', 'proximamente']).default('publicado'),
-    dataStatus: z.enum(['demo-sintetica', 'verificado-motor']).default('demo-sintetica'),
-    category: z.enum(['Velas y rachas', 'Aperturas', 'Volatilidad', 'Gaps', 'Microestructura']),
+    status: z.enum(['published', 'lab', 'coming-soon']).default('published'),
+    dataStatus: z.enum(['synthetic-demo', 'verified-engine']).default('synthetic-demo'),
+    category: z.enum(['Candles & streaks', 'Openings', 'Volatility', 'Gaps', 'Microstructure']),
     plateTone: z.enum(['sage', 'slate', 'stone', 'charcoal']).default('sage'),
     plateKind: z.enum(['streak-reversal', 'opening-range', 'weekend-gap', 'volatility-clock']),
     timeframe: z.string(),
@@ -41,4 +41,4 @@ const estudios = defineCollection({
   }),
 });
 
-export const collections = { estudios };
+export const collections = { studies };

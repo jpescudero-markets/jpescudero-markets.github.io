@@ -1,0 +1,32 @@
+---
+index: "03"
+title: "Weekend gap closure rates"
+shortTitle: "Weekly opening gaps"
+summary: "Analysis of gap-fill rates between Friday's close and Sunday/Monday's open across FX majors and liquid futures, conditioned on normalized gap size."
+tagline: "When weekly gaps tend to close and how much adverse excursion you must endure to get there."
+date: 2026-12-12
+featured: true
+status: "coming-soon"
+dataStatus: "synthetic-demo"
+category: "Gaps"
+plateTone: "stone"
+plateKind: "weekend-gap"
+timeframe: "15m / 1h"
+universe: "FX Majors"
+headlineMetric:
+  value: "Upcoming"
+  label: "planned"
+tags: ["gaps", "fx", "weekly"]
+notebookUrl: "https://github.com/jpescudero-markets/research-notebooks"
+relatedSlugs: ["seven-red-candles-1m", "opening-range-breakout", "intraday-volatility-clock"]
+hasInteractiveLab: false
+accordions:
+  - title: "Planned methodology"
+    content: "Measure touch probability of Friday's close adjusted for Sunday opening spreads and holding costs across the early Asian session."
+---
+
+## Starting hypothesis
+
+In foreign exchange markets, a portion of weekend gaps reflect thin liquidity or contained news flow that Monday's order flow absorbs. However, the *“all gaps fill”* folklore hides extremely heavy tails whenever a jump reflects a genuine macro regime shift.
+
+This study will quantify the joint distribution of **closure probability**, **time to fill**, and **maximum adverse excursion** (MAE) to separate the two regimes.

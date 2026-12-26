@@ -233,7 +233,7 @@ function initHeroCandleCanvas() {
       ctx.fillStyle = labelColor;
       ctx.font = '10px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('7 velas negativas (1m)', (streakMinX + streakMaxX) / 2, by + 13);
+      ctx.fillText('7 red candles (1m)', (streakMinX + streakMaxX) / 2, by + 13);
 
       // Subtle dashed line toward turning candle
       ctx.setLineDash([2, 3]);
@@ -243,7 +243,7 @@ function initHeroCandleCanvas() {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.textAlign = 'left';
-      ctx.fillText('¿giro +1m?', turnX - 2, turnTopY - 31);
+      ctx.fillText('turn +1m?', turnX - 2, turnTopY - 31);
     }
   };
 
