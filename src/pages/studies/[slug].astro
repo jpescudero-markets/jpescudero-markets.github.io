@@ -4,15 +4,29 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import AccordionItem from '@/components/AccordionItem.astro';
 import StatusIndicator from '@/components/StatusIndicator.astro';
 import StreakReversionLab from '@/components/StreakReversionLab.astro';
+import GarchPersistenceLab from '@/components/GarchPersistenceLab.astro';
 import StudyCard from '@/components/StudyCard.astro';
 import { SITE } from '@/config/site';
 import streakVerifiedData from '@/data/studies/streak-reversal-1m.json';
+import garchVerifiedData from '@/data/studies/garch-persistence-mtf.json';
 import {
   evaluateLiveAlphaVerdict,
   formatBps,
   formatUnsignedBps,
 } from '@/lib/studies/streak-model';
-import type { StreakReversionDataset } from '@/lib/studies/types';
+import {
+  GARCH_TIMEFRAMES,
+  evaluateGarchLiveVerdict,
+  formatAssetLabel,
+  formatModelName,
+  formatSigned,
+  getGarchDatasetTotals,
+} from '@/lib/studies/garch-model';
+import type {
+  GarchPersistenceDataset,
+  GarchTimeframeId,
+  StreakReversionDataset,
+} from '@/lib/studies/types';
 
 export async function getStaticPaths() {
   const studies = await getCollection('studies');
@@ -27,8 +41,14 @@ const { data } = study;
 const { Content } = await render(study);
 
 const isStreakLab = data.hasInteractiveLab && data.labId === 'streak-reversal-1m';
+const isGarchLab = data.hasInteractiveLab && data.labId === 'garch-persistence-mtf';
+const isAnyInteractiveLab = isStreakLab || isGarchLab;
+
 const streakDataset: StreakReversionDataset | null = isStreakLab
   ? (streakVerifiedData as unknown as StreakReversionDataset)
+  : null;
+const garchDataset: GarchPersistenceDataset | null = isGarchLab
+  ? (garchVerifiedData as unknown as GarchPersistenceDataset)
   : null;
 
 const relatedStudies = allStudies
@@ -54,6 +74,19 @@ const initialVerdict =
   streakDataset && defaultAsset
     ? evaluateLiveAlphaVerdict(streakDataset, defaultAsset, 'all', 'all', '7', 5)
     : null;
+
+const defaultGarchAsset = garchDataset?.assets[0] ?? null;
+const defaultGarchTf: GarchTimeframeId = '1m';
+const defaultGarchTfData = defaultGarchAsset?.timeframes[defaultGarchTf] ?? null;
+const garchTotals = garchDataset ? getGarchDatasetTotals(garchDataset) : null;
+const initialGarchVerdict =
+  defaultGarchAsset ? evaluateGarchLiveVerdict(defaultGarchAsset, defaultGarchTf) : null;
+const garchBadgeClass =
+  initialGarchVerdict?.tone === 'bull'
+    ? 'border-[var(--candle-bull)] bg-[var(--candle-bull)]/15 text-[var(--candle-bull)]'
+    : initialGarchVerdict?.tone === 'marginal'
+      ? 'border-[#8a6d2f] bg-[#8a6d2f]/15 text-[#8a6d2f] dark:border-[#d4b483] dark:bg-[#d4b483]/15 dark:text-[#d4b483]'
+      : 'border-[var(--candle-bear)] bg-[var(--candle-bear)]/12 text-[var(--candle-bear)]';
 ---
 
 <BaseLayout title={`${data.title} — ${SITE.brandTop} ${SITE.brandBottom}`} description={data.summary}>
@@ -65,6 +98,8 @@ const initialVerdict =
         {
           isStreakLab && streakDataset ? (
             <StreakReversionLab initialDataset={streakDataset} />
+          ) : isGarchLab && garchDataset ? (
+            <GarchPersistenceLab initialDataset={garchDataset} />
           ) : (
             <div class:list={['aspect-[4/3] w-full max-h-[600px]', plateToneClass]} data-study-card>
               <canvas
@@ -136,6 +171,50 @@ const initialVerdict =
                     style={`color: ${initialVerdict.netBps > 0 ? 'var(--candle-bull)' : 'var(--candle-bear)'};`}
                   >
                     {formatBps(initialVerdict.netBps, 2)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : isGarchLab && garchDataset && initialGarchVerdict && defaultGarchAsset && defaultGarchTfData ? (
+            <div id="garch-verdict-box" class="mt-4 border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="ed-micro uppercase tracking-[0.06em]">Persistence &amp; cost verdict</span>
+                <span
+                  id="garch-verdict-badge"
+                  class:list={['border px-2 py-0.5 font-mono text-[10px] font-medium', garchBadgeClass]}
+                >
+                  {initialGarchVerdict.badgeText}
+                </span>
+              </div>
+
+              <p id="garch-verdict-headline" class="mt-2 text-[13.5px] font-medium leading-snug text-[var(--fg)]">
+                {initialGarchVerdict.headline}
+              </p>
+              <p id="garch-verdict-explanation" class="mt-1 text-[12px] leading-[1.55] text-[var(--fg-secondary)]">
+                {initialGarchVerdict.explanation}
+              </p>
+
+              <div class="mt-3 grid grid-cols-3 divide-x divide-[var(--border)] border-t border-[var(--border)] pt-2.5 font-mono tabular-nums">
+                <div class="pr-2">
+                  <span class="block text-[9.5px] text-[var(--fg-muted)]">I &middot; &alpha;+&beta;</span>
+                  <span id="garch-eq-persist" class="text-[13px] font-medium text-[var(--fg)]">
+                    {initialGarchVerdict.persistence.toFixed(4)}
+                  </span>
+                </div>
+                <div class="px-2">
+                  <span class="block text-[9.5px] text-[var(--fg-muted)]">I &middot; GJR &gamma;</span>
+                  <span
+                    id="garch-eq-gamma"
+                    class="text-[13px] font-medium"
+                    style={`color: ${initialGarchVerdict.leverageConfirmed ? 'var(--candle-bear)' : initialGarchVerdict.gjrTGamma !== null && initialGarchVerdict.gjrTGamma <= -2 ? 'var(--candle-bull)' : 'var(--fg)'};`}
+                  >
+                    {formatSigned(initialGarchVerdict.gjrGamma, 3)}
+                  </span>
+                </div>
+                <div class="pl-2">
+                  <span class="block text-[9.5px] text-[var(--fg-muted)]">II &middot; Bonf. dir.</span>
+                  <span id="garch-eq-bonf" class="text-[13px] font-semibold text-[var(--candle-bear)]">
+                    {initialGarchVerdict.dirBonferroni}/{initialGarchVerdict.dirTested}
                   </span>
                 </div>
               </div>
@@ -344,6 +423,98 @@ const initialVerdict =
           )
         }
 
+        {
+          isGarchLab && garchDataset && defaultGarchAsset && defaultGarchTfData && garchTotals && (
+            <div class="mt-5 space-y-4 border-t border-[var(--border)] pt-4">
+              <!-- 1. Asset selector -->
+              <div>
+                <div class="mb-1.5 flex items-baseline justify-between gap-2">
+                  <span class="text-[11.5px] text-[var(--fg-muted)]">
+                    Asset ({(garchTotals.totalBars1m / 1_000_000).toFixed(2)}M 1m bars &middot; 2018–2026)
+                  </span>
+                  <span id="garch-asset-audit-tag" class="font-mono text-[10px] text-[var(--fg-muted)]">
+                    Bonf: {garchTotals.dirBonferroni}/{garchTotals.dirTested.toLocaleString('en-US')}
+                  </span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  {garchDataset.assets.map((asset, idx) => (
+                    <button
+                      type="button"
+                      data-garch-asset-idx={idx}
+                      data-cursor-label="asset"
+                      class:list={[
+                        'cursor-pointer border py-1.5 font-mono text-[11px] transition-colors',
+                        idx === 0
+                          ? 'border-[var(--border-strong)] bg-[var(--fg)] text-[var(--bg)]'
+                          : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]',
+                      ]}
+                    >
+                      {formatAssetLabel(asset)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <!-- 2. Timeframe selector -->
+              <div class="border-t border-[var(--border)] pt-3">
+                <div class="mb-1.5 flex items-baseline justify-between gap-2">
+                  <span class="text-[11.5px] text-[var(--fg-muted)]">Timeframe (OHLC + intrabar RV)</span>
+                  <span id="garch-tf-meta" class="font-mono text-[10px] text-[var(--fg-muted)] tabular-nums">
+                    {defaultGarchTfData.totalBars.toLocaleString('en-US')} bars &middot;{' '}
+                    {defaultGarchTfData.targetVarEstimator === 'garman_klass' ? 'Garman-Klass' : 'RV 1m'}
+                  </span>
+                </div>
+                <div class="grid grid-cols-6 gap-1">
+                  {GARCH_TIMEFRAMES.map((tf) => (
+                    <button
+                      type="button"
+                      data-garch-tf={tf}
+                      data-cursor-label={tf}
+                      class:list={[
+                        'cursor-pointer border py-1.5 font-mono text-[11px] transition-colors',
+                        tf === defaultGarchTf
+                          ? 'border-[var(--border-strong)] bg-[var(--fg)] text-[var(--bg)]'
+                          : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]',
+                      ]}
+                    >
+                      {tf}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <!-- 3. Active Slice Key Diagnostics -->
+              <div class="divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--bg-elevated)] font-mono text-[10.5px] tabular-nums">
+                <div class="flex items-center justify-between gap-2 px-3 py-2">
+                  <span class="text-[var(--fg-muted)]">Half-life (GARCH raw)</span>
+                  <span id="garch-rail-hl" class="text-[var(--fg)]">—</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 px-3 py-2">
+                  <span class="text-[var(--fg-muted)]">Best OOS model (h=1 QLIKE)</span>
+                  <span id="garch-rail-oos" class="text-[var(--fg)]">
+                    {formatModelName(defaultGarchTfData.oosForecasts.bestModelQlike1Step)}
+                  </span>
+                </div>
+                <div class="flex items-center justify-between gap-2 px-3 py-2">
+                  <span class="text-[var(--fg-muted)]">Vol Target MaxDD (1× → GARCH)</span>
+                  <span id="garch-rail-vtdd" class="text-[var(--fg)]">—</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 px-3 py-2">
+                  <span class="text-[var(--fg-muted)]">Observed median all-in cost</span>
+                  <span id="garch-rail-cost" class="text-[var(--fg)]">
+                    {defaultGarchAsset.costModel.medianAllInCostBps.toFixed(3)} bps
+                  </span>
+                </div>
+              </div>
+
+              <!-- 4. Quick Caveat Indicator -->
+              <p id="garch-rail-note" class="font-mono text-[10px] leading-relaxed text-[var(--fg-muted)]">
+                Raw 1m–15m α+β hits the 0.9998 stationary ceiling; compare deseasonalized fits inside the ACF &amp; GJR tabs.
+              </p>
+            </div>
+          )
+        }
+
         <!-- Secondary Methodology Jump -->
         <div class="mt-5 flex flex-col gap-2">
           <a href="#methodology" data-cursor-label="theory" class="btn-secondary w-full">
@@ -354,7 +525,9 @@ const initialVerdict =
         <p class="mt-3 text-[11px] leading-[1.55] text-[var(--fg-muted)]">
           {data.dataStatus === 'synthetic-demo'
             ? 'Note: calibrated synthetic data are shown while the layout is validated.'
-            : `Verified 1m data exported from backtesting-engine (2018–2026) · ${formattedDate}.`}
+            : isGarchLab
+              ? `Verified 1m–1d data exported from backtesting-engine (2018–2026) · ${formattedDate}.`
+              : `Verified 1m data exported from backtesting-engine (2018–2026) · ${formattedDate}.`}
         </p>
 
         {data.accordions.length > 0 && (
@@ -386,8 +559,14 @@ const initialVerdict =
             <dd class="mt-0.5 text-[var(--fg)]">{data.universe}</dd>
           </div>
           <div>
-            <dt class="ed-micro">{isStreakLab ? 'Sample' : 'Date'}</dt>
-            <dd class="mt-0.5 text-[var(--fg)]">{isStreakLab ? '2018–2026 (9.07M bars)' : formattedDate}</dd>
+            <dt class="ed-micro">{isAnyInteractiveLab ? 'Sample' : 'Date'}</dt>
+            <dd class="mt-0.5 text-[var(--fg)]">
+              {isStreakLab
+                ? '2018–2026 (9.07M bars)'
+                : isGarchLab
+                  ? '2018–2026 (9.07M 1m bars)'
+                  : formattedDate}
+            </dd>
           </div>
         </dl>
       </div>
@@ -418,7 +597,7 @@ const initialVerdict =
     </section>
   </article>
 
-  {!isStreakLab && (
+  {!isAnyInteractiveLab && (
     <script>
       import '@/scripts/study-plate-canvas';
     </script>

@@ -1,0 +1,155 @@
+---
+import type { GarchPersistenceDataset } from '@/lib/studies/types';
+import { formatAssetLabel } from '@/lib/studies/garch-model';
+
+interface Props {
+  initialDataset: GarchPersistenceDataset;
+}
+
+const { initialDataset } = Astro.props;
+const defaultAsset = initialDataset.assets[0];
+---
+
+<div id="garch-lab-root" class="flex flex-col">
+  <!-- Matte Slate Textured Visual Stage -->
+  <div class="plate-surface plate-surface--slate plate-grain p-3.5 sm:p-6 lg:p-7">
+    <div class="relative z-10 border border-[#dfddd6] bg-[#f6f5f1] text-[#2d2e2f] transition-colors dark:border-[#343f39] dark:bg-[#1e2421] dark:text-[#eceee9]">
+      <!-- Top Navigation Bar: 5 Views -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfddd6] px-3.5 py-2.5 sm:px-5 dark:border-[#343f39]">
+        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 sm:gap-x-5" role="tablist" aria-label="GARCH laboratory views">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-garch-view="acf"
+            data-cursor-label="acf"
+            class="garch-tab cursor-pointer border-b border-[#2d2e2f] py-1 text-[11.5px] font-medium text-[#2d2e2f] transition-colors dark:border-[#eceee9] dark:text-[#eceee9]"
+          >
+            ACF &amp; seasonality
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-garch-view="gjr"
+            data-cursor-label="decay"
+            class="garch-tab cursor-pointer border-b border-transparent py-1 text-[11.5px] font-normal text-[#62655e] transition-colors hover:text-[#2d2e2f] dark:text-[#9ea69c] dark:hover:text-[#eceee9]"
+          >
+            GJR &amp; decay
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-garch-view="regimes"
+            data-cursor-label="oos"
+            class="garch-tab cursor-pointer border-b border-transparent py-1 text-[11.5px] font-normal text-[#62655e] transition-colors hover:text-[#2d2e2f] dark:text-[#9ea69c] dark:hover:text-[#eceee9]"
+          >
+            Regimes &amp; OOS
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-garch-view="costs"
+            data-cursor-label="costs"
+            class="garch-tab cursor-pointer border-b border-transparent py-1 text-[11.5px] font-normal text-[#62655e] transition-colors hover:text-[#2d2e2f] dark:text-[#9ea69c] dark:hover:text-[#eceee9]"
+          >
+            Costs &amp; apps
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-garch-view="episodes"
+            data-cursor-label="episodes"
+            class="garch-tab cursor-pointer border-b border-transparent py-1 text-[11.5px] font-normal text-[#62655e] transition-colors hover:text-[#2d2e2f] dark:text-[#9ea69c] dark:hover:text-[#eceee9]"
+          >
+            Episodes
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Slice Breadcrumb Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e6e4dd] bg-[#f0eee7] px-3.5 py-2 font-mono text-[10.5px] text-[#565952] sm:px-5 dark:border-[#303a34] dark:bg-[#252d29] dark:text-[#aeb6ac]">
+        <span id="garch-filter-pill">EUR/USD &middot; 1m &middot; 3,202,451 bars &middot; target: Garman-Klass</span>
+        <span id="garch-slice-badge" class="text-[#2d2e2f] dark:text-[#eceee9]">Genuine lag-1: 88.2%</span>
+      </div>
+
+      <!-- View-Specific Contextual Controls Bar -->
+      <div
+        id="garch-subbar"
+        class="hidden flex-wrap items-center justify-between gap-2.5 border-b border-[#e6e4dd] bg-[#f6f5f1] px-3.5 py-2 font-mono text-[10px] sm:px-5 dark:border-[#303a34] dark:bg-[#1e2421]"
+      ></div>
+
+      <!-- Main Visual Stage (Canvas views + HTML tables/heatmaps swapped cleanly) -->
+      <div id="garch-stage" class="relative w-full">
+        <!-- Canvas Panel (ACF, GJR & decay, Episodes, plus chart portions of Costs) -->
+        <div id="garch-canvas-wrap" class="relative h-[430px] w-full sm:h-[490px] lg:h-[515px]">
+          <canvas
+            id="garch-lab-canvas"
+            aria-label="Interactive multi-timeframe GARCH volatility persistence laboratory"
+            class="block h-full w-full"
+          ></canvas>
+
+          <div
+            id="garch-lab-tooltip"
+            class="pointer-events-none absolute top-3 left-3 z-20 hidden max-w-[290px] border border-[#c7c4bb] bg-[#faf9f5]/96 px-3 py-2 font-mono text-[10px] leading-relaxed text-[#2d2e2f] backdrop-blur-xs dark:border-[#49574f] dark:bg-[#1b201d]/96 dark:text-[#eceee9]"
+          ></div>
+        </div>
+
+        <!-- Structured View: Regimes (4x4 Markov Heatmap) & OOS Forecasts -->
+        <div id="garch-regimes-panel" class="hidden min-h-[430px] w-full p-3.5 sm:min-h-[490px] sm:p-5 lg:min-h-[515px]"></div>
+
+        <!-- Structured View: Costs & Applications (Move/Cost, Vol Targeting, Directional) -->
+        <div id="garch-costs-panel" class="hidden min-h-[430px] w-full p-3.5 sm:min-h-[490px] sm:p-5 lg:min-h-[515px]"></div>
+
+        <!-- Empty State (used cleanly for SP500 1h / XAUUSD 1h Episodes) -->
+        <div id="garch-empty-panel" class="hidden min-h-[430px] w-full items-center justify-center p-6 sm:min-h-[490px] lg:min-h-[515px]"></div>
+      </div>
+
+      <!-- Bottom 5-Column Telemetry Strip -->
+      <div class="grid grid-cols-2 divide-y divide-[#dfddd6] border-t border-[#dfddd6] sm:grid-cols-5 sm:divide-x sm:divide-y-0 dark:divide-[#343f39] dark:border-[#343f39]">
+        <div class="px-3 py-2.5 sm:px-3.5">
+          <p class="font-mono text-[9.5px] text-[#666962] dark:text-[#98a096]">Persistence &alpha;+&beta;</p>
+          <p id="garch-stat-persist" class="mt-0.5 text-[14px] font-medium text-[#2d2e2f] tabular-nums dark:text-[#eceee9]">—</p>
+          <p id="garch-stat-hl" class="font-mono text-[9.5px] text-[#666962] tabular-nums dark:text-[#98a096]">—</p>
+        </div>
+        <div class="px-3 py-2.5 sm:px-3.5">
+          <p class="font-mono text-[9.5px] text-[#666962] dark:text-[#98a096]">GJR &gamma; (asymmetry)</p>
+          <p id="garch-stat-gamma" class="mt-0.5 text-[14px] font-medium text-[#2d2e2f] tabular-nums dark:text-[#eceee9]">—</p>
+          <p id="garch-stat-tgamma" class="font-mono text-[9.5px] text-[#666962] tabular-nums dark:text-[#98a096]">—</p>
+        </div>
+        <div class="px-3 py-2.5 sm:px-3.5">
+          <p class="font-mono text-[9.5px] text-[#666962] dark:text-[#98a096]">Genuine lag-1</p>
+          <p id="garch-stat-genuine" class="mt-0.5 text-[14px] font-medium text-[#2d2e2f] tabular-nums dark:text-[#eceee9]">—</p>
+          <p id="garch-stat-seasonal" class="font-mono text-[9.5px] text-[#666962] tabular-nums dark:text-[#98a096]">—</p>
+        </div>
+        <div class="px-3 py-2.5 sm:px-3.5">
+          <p class="font-mono text-[9.5px] text-[#666962] dark:text-[#98a096]">Best OOS (h=1)</p>
+          <p id="garch-stat-oos" class="mt-0.5 text-[13.5px] font-medium text-[#2d2e2f] tabular-nums dark:text-[#eceee9]">—</p>
+          <p id="garch-stat-qlike" class="font-mono text-[9.5px] text-[#666962] tabular-nums dark:text-[#98a096]">—</p>
+        </div>
+        <div class="col-span-2 bg-[#efede6] px-3 py-2.5 sm:col-span-1 sm:px-3.5 dark:bg-[#252d29]">
+          <p class="font-mono text-[9.5px] text-[#4d504a] dark:text-[#b4bcb2]">VT GARCH vs 1&times;</p>
+          <p id="garch-stat-vt" class="mt-0.5 text-[13.5px] font-semibold text-[#2d2e2f] tabular-nums dark:text-[#eceee9]">—</p>
+          <p id="garch-stat-vtcost" class="font-mono text-[9.5px] text-[#5c5f59] tabular-nums dark:text-[#98a096]">—</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Specimen Plate Footnote -->
+    <div class="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#f3f3f3]/85">
+      <p id="garch-caption-asset">{formatAssetLabel(defaultAsset)} &middot; 2018–2026 &middot; {defaultAsset.totalBars1m.toLocaleString('en-US')} 1m bars</p>
+      <p class="font-mono text-[10px]">
+        median cost: <span id="garch-caption-cost">{defaultAsset.costModel.medianAllInCostBps.toFixed(3)}</span> bps ({defaultAsset.costModel.venue} &middot; observed 1m spread)
+      </p>
+    </div>
+  </div>
+</div>
+
+<script id="garch-initial-data" type="application/json" set:html={JSON.stringify(initialDataset)} />
+
+<script>
+  import '@/scripts/garch-lab';
+</script>

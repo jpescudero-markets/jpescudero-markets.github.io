@@ -37,7 +37,7 @@ const studies = defineCollection({
       )
       .default([]),
     hasInteractiveLab: z.boolean().default(false),
-    labId: z.enum(['streak-reversal-1m']).optional(),
+    labId: z.enum(['streak-reversal-1m', 'garch-persistence-mtf']).optional(),
   }),
 });
 

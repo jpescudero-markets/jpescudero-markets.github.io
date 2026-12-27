@@ -1,0 +1,112 @@
+---
+index: "02"
+title: "GARCH volatility persistence across timeframes (2018–2026)"
+shortTitle: "GARCH volatility persistence (1m–1d)"
+summary: "Multi-timeframe empirical audit across 9.07 million 1-minute bars (2018–2026) on EUR/USD, S&P 500, and XAU/USD from 1m to 1d. We separate (I) genuine volatility clustering, GJR asymmetry, and out-of-sample variance forecasting from (II) what survives real observed spreads, turnover, and Bonferroni multiple-testing adjustment."
+tagline: "Genuine volatility clustering drives 87%–98% of intraday lag-1 persistence, yet 0/1,238 directional shock rules survive Bonferroni and vol targeting only pays off at 4h–1d."
+date: 2026-12-27
+featured: true
+status: "published"
+dataStatus: "verified-engine"
+category: "Volatility"
+plateTone: "slate"
+plateKind: "volatility-clock"
+timeframe: "1m–1d"
+universe: "EUR/USD · S&P 500 · XAU/USD"
+headlineMetric:
+  value: "0 / 1,238"
+  label: "Bonferroni directional survivors"
+  delta: "87%–98% genuine lag-1 clustering · VT cuts MaxDD at 4h–1d (1–11 bps/yr)"
+tags: ["garch", "gjr-garch", "multi-timeframe", "volatility-targeting", "real-costs", "2018-2026"]
+datasetPath: "src/data/studies/garch-persistence-mtf.json"
+relatedSlugs: ["seven-red-candles-1m", "intraday-volatility-clock", "opening-range-breakout"]
+hasInteractiveLab: true
+labId: "garch-persistence-mtf"
+accordions:
+  - title: "Estimators and why everything uses OHLC + RV 1m"
+    content: "Because the canonical NPZ volume field (v) is constant (1.0) across all three assets, every variance estimator in this study relies strictly on OHLC prices and intrabar 1-minute realized variance: Garman-Klass range variance on 1m bars and summed intrabar RV_1m on 5m–1d candles."
+  - title: "Part II: Expanding walk-forward OOS & real costs"
+    content: "Out-of-sample forecasts (2020–2026) use an expanding annual walk-forward scheme (minimum 2 training years, strictly in-sample level calibration) evaluated by QLIKE, Mincer-Zarnowitz R², and Diebold-Mariano vs EWMA(0.94). Directional trades enter causally at O_{t+1} paying observed Darwinex 1m bid-ask spreads, commissions, canonical slippage, and a 1.5× cost stress test."
+  - title: "Stationary ceiling and contiguity constraints"
+    content: "On raw 1m, 5m, and 15m series, GARCH persistence α+β pins against the 0.9998 stationarity bound. On S&P 500 1h and XAU/USD 1h, the daily 1-hour maintenance pause interrupts strict bar-to-bar contiguity, leaving Move/Cost horizons h=24, 48 and 41-bar Episodes intentionally empty rather than stitching across market closes."
+---
+
+## Direct verdict: what is real, and what survives real costs?
+
+Auditing **9,067,623 observed 1-minute bars (2018–2026)** aggregated cleanly across six horizons (`1m`, `5m`, `15m`, `1h`, `4h`, `1d`) splits the answer sharply across the two parts of this study:
+
+1. **Part I — What is real in the data (Statistics & structure):** volatility clustering is **overwhelmingly genuine**, not just a clock artifact. Removing the intraday seasonal cycle leaves **86.6%–97.8% of lag-1 persistence intact across `1m–15m`** (EUR/USD `86.6%–88.5%`, S&P 500 `96.9%–97.8%`, XAU/USD `96.5%–96.8%`). Asymmetry diverges cleanly by asset class: **S&P 500** exhibits strong classic leverage (`γ = +0.230`, `t = +4.80` on `1d`; `γ = +0.084`, `t = +10.81` on `4h`), **XAU/USD** flips to **inverted asymmetry** on `1d` (`γ = −0.083`, `t = −2.63`, where upside spikes lift future variance more than sell-offs), and **EUR/USD** remains **symmetric** across every timeframe (`leverageConfirmed = false` in all 6 TFs).
+2. **Part II — What survives real execution costs:** **directional prediction fails completely** — across **1,238** tested post-shock cells, only **1** passes unadjusted `|t| ≥ 2` (`XAU/USD 1h`, `up_p90`, `low_mid`, continuation `+4h`, `t = +2.30`), and **0 / 1,238 survive Bonferroni adjustment** (`|t| ≥ 3.5` on `1m–4h`, `2.5` on `SP500 1d`). For **Volatility Targeting (`inv_garch11` vs `fixed_1x`)**, fast rebalancing destroys Sharpe at `1m–15m` (burning **576 to 4,267 bps/yr** in turnover), yet at **`4h–1d`** friction collapses to **1.0–11.4 bps/yr**, cutting MaxDD and excess kurtosis across all three assets and improving Sharpe on S&P 500 `4h` (`0.72 → 0.82`) and XAU/USD `4h–1d` (`1.03 → 1.24`, `0.73 → 0.87`).
+
+---
+
+## Part I · Parametric formulation & out-of-sample scoring
+
+For conditional return innovations $\varepsilon_t = r_t - \mu$, the symmetric **GARCH(1,1)** variance recursion is estimated via QMLE (plus Student-$t$ MLE on `5m–1d`):
+
+$$
+\sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + \beta\,\sigma_{t-1}^2, \qquad \omega > 0,\;\alpha,\beta \ge 0,\;\alpha + \beta < 1
+$$
+
+To test whether negative shocks inflate future variance more than positive shocks of identical magnitude (the equity leverage effect), **GJR-GARCH(1,1)** adds an asymmetric indicator $I_{t-1} = \mathbf{1}(\varepsilon_{t-1} < 0)$:
+
+$$
+\sigma_t^2 = \omega + \left(\alpha + \gamma\,I_{t-1}\right)\varepsilon_{t-1}^2 + \beta\,\sigma_{t-1}^2, \qquad p_{\text{GJR}} = \alpha + \beta + \tfrac{1}{2}\gamma
+$$
+
+The implied **variance shock half-life** (in bars) measures how long half of a unit innovation takes to decay toward unconditional variance:
+
+$$
+t_{1/2} = \frac{\ln(0.5)}{\ln(\alpha + \beta)}
+$$
+
+In the **2020–2026 expanding walk-forward**, each model's variance forecast $\hat{h}_t$ is scored against realized proxy $\hat{\sigma}^2_t$ (`garman_klass` on `1m`, intrabar `rv_1m` on `5m–1d`) using the robust, scale-free **QLIKE** loss function (lower is better):
+
+$$
+\text{QLIKE}\!\left(\hat{\sigma}^2_t, \hat{h}_t\right) = \frac{\hat{\sigma}^2_t}{\hat{h}_t} - \ln\!\left(\frac{\hat{\sigma}^2_t}{\hat{h}_t}\right) - 1
+$$
+
+No single model wins everywhere: `ewma_094` dominates `1m` across all three assets, `deseas_garch11` wins `5m–15m` on EUR/USD and XAU/USD (plus `1h` on EUR/USD), `gjr11` wins `5m`, `15m`, and `4h` on S&P 500, and simpler adaptive benchmarks (`naive_last`, `ma_20`) lead `1h–1d` on S&P 500 and Gold.
+
+---
+
+## Part II · Real execution cost equation
+
+Every conditional post-shock trade and Volatility Targeting rebalance pays the observed minute-by-minute bid-ask spread plus canonical round-trip commission and slippage (plus a `1.5×` stress multiplier):
+
+$$
+c^{\text{all-in}}_t = \frac{1}{2} s^{\text{obs}}_{t_{\text{in}}} + \frac{1}{2} s^{\text{obs}}_{t_{\text{out}}} + c_{\text{comm}} + c_{\text{slip}}, \qquad \text{MtC}_{h} = \frac{\mathbb{E}\!\left[\,|r_{t \to t+h}|\,\right]}{\mathbb{E}\!\left[\,c^{\text{all-in}}_{t,h}\,\right]}
+$$
+
+On `1m`, median `|move| / cost` stays below `1.15×` in the mid regime across all three instruments (`0.89×` EUR/USD, `1.15×` S&P 500, `0.99×` XAU/USD). By `4h` and `1d`, that ratio rises to `16.46×–55.98×`, which is precisely why volatility-aware risk scaling transitions from toxic drag into an inexpensive risk-control overlay.
+
+---
+
+## Cross-asset comparison (2018–2026 verified export)
+
+| Metric | EUR/USD | S&P 500 | XAU/USD (Gold) |
+| --- | --- | --- | --- |
+| **Audited 1m bars** | 3,202,451 | 2,804,588 | 3,060,584 |
+| **Observed spread coverage** | 99.165% | 99.995% | 100.000% |
+| **Median spread / comm / slip (bps)** | 0.262 / 0.500 / 0.000 | 0.774 / 0.065 / 0.235 | 0.905 / 0.500 / 0.000 |
+| **Median all-in cost (bps)** | **0.762 bps** | **1.074 bps** | **1.405 bps** |
+| **Genuine lag-1 share (`1m` / `5m` / `15m`)** | 88.2% / 86.6% / 88.5% | 97.2% / 96.9% / 97.8% | 96.8% / 96.5% / 96.8% |
+| **GARCH `α+β` (`1m` → `1d`)** | 0.9998 → 0.9867 | 0.9998 → 0.9461 | 0.9998 → 0.9749 |
+| **GJR `γ` on `1d` (`t`-stat)** | `−0.002` (`−0.11`, sym.) | **`+0.230` (`+4.80`, lev.)** | **`−0.083` (`−2.63`, inv.)** |
+| **Leverage confirmed TFs** | 0 / 6 | 5 / 6 (`1m, 5m, 1h, 4h, 1d`) | 2 / 6 (`1m, 5m` only) |
+| **Move/Cost `h=1` mid (`1m` / `1d`)** | 0.89× / 35.97× | 1.15× / 55.98× | 0.99× / 37.81× |
+| **VT `1m` Sharpe (`1×` → GARCH, cost)** | 0.18 → −5.39 (2,996 bp/yr) | 0.87 → −1.21 (2,524 bp/yr) | 0.64 → −3.37 (4,267 bp/yr) |
+| **VT `4h` MaxDD (`1×` → GARCH, cost)** | 24.8% → 19.5% (1.9 bp/yr) | **40.0% → 21.9%** (11.4 bp/yr) | **31.1% → 20.0%** (5.6 bp/yr) |
+| **VT `4h` Sharpe (`1×` → GARCH, 1.5×)** | 0.11 → 0.05 (0.05) | **0.72 → 0.82 (0.82)** | **1.03 → 1.24 (1.24)** |
+| **VT `1d` MaxDD (`1×` → GARCH, kurt.)** | 14.1% → 13.8% (2.6 → 2.7) | **27.5% → 19.0%** (14.5 → 1.9) | **29.1% → 15.3%** (4.9 → 2.2) |
+| **Directional verified / Bonferroni** | 0 / 432 (`0` Bonf.) | 0 / 396 (`0` Bonf.) | 1 / 410 (**`0` Bonf.**) |
+
+---
+
+## Methodological limitations (read before drawing rules)
+
+1. **Daily maintenance pause in `SP500 1h` and `XAUUSD 1h`:** both series enforce strict bar-to-bar contiguity without stitching across the 1-hour daily market break. As a consequence, `moveToCost` horizons `h = 24` and `h = 48` contain `n = 0` observations, and `episodes[]` is intentionally empty (`0` contiguous 41-bar shock windows). Both empty states are surfaced explicitly inside the laboratory rather than interpolated.
+2. **Stationary ceiling (`α + β = 0.9998`) on raw `1m–15m`:** across all three assets, unadjusted intraday QMLE fits hit the optimizer's `0.9998` stationarity bound (implying artificial half-lives near `3,387–3,462` bars), reflecting both long memory and unmodeled diurnal variance shifts. Compare the deseasonalized GARCH fits inside the **ACF** and **GJR & decay** tabs (where, e.g., EUR/USD drops from `0.9998` to `0.9916` on `5m` and `0.9878` on `15m`). Note also that on `1h` and `4h`, diurnal rescaling can push `genuineClusteringShareLag1` above `100%` (`100.7%–126.9%`) because removing periodic level shifts increases residual lag-1 autocorrelation relative to the raw series.
+3. **Constant volume field (`v = 1.0`) in canonical NPZ feeds:** no tick-volume or real traded volume weighting is possible; all variance proxies rely strictly on OHLC prices and intrabar `RV_1m`.
+4. **Inverted spread ratio (`D10 / D1 < 1`) on `EUR/USD 1m–15m`:** low-volatility decile `D1` disproportionately clusters during thin Asian and rollover windows where Darwinex spreads are widest (`0.323 bps` median in `D1` vs `0.258 bps` in `D10` on `1m`, giving `D10/D1 = 0.514×`). Do not mistake this for lower trading friction in calm markets — it reflects session liquidity composition.
+5. **Multiple testing & sample window:** `XAU/USD 1h` displays a single unadjusted directional cell passing `t ≥ 2.0` (`up_p90`, `low_mid`, continuation `+4h`, `n = 642`, `+3.82 bps` net, `t = +2.30`, `6/9` years), but with **1,238** hypotheses tested, it falls well short of the Bonferroni threshold (`|t| ≥ 3.5`). Results reflect historical Darwinex quotes (2018–2026) and do not constitute investment advice.
